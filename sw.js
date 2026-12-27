@@ -1,4 +1,4 @@
-const CACHE = 'colorfoto-v4';
+const CACHE = 'colorfoto-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -21,7 +21,7 @@ const ASSETS = [
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(CACHE)
-      .then(c => c.addAll(ASSETS))
+      .then(c => Promise.all(ASSETS.map(u => c.add(u).catch(() => {}))))
       .then(() => self.skipWaiting())
   );
 });

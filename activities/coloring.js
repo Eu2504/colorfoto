@@ -248,15 +248,43 @@
   }
 
   const TEMPLATES = [
-    { id:'flor', name:'Flor', draw: drawFlower },
-    { id:'snowman', name:'Muñeco de nieve', draw: drawSnowman },
-    { id:'witch', name:'Bruja', draw: drawWitch },
-    { id:'house', name:'Casa', draw: drawHouse }
-  ];
-  TEMPLATES.forEach(t => {
-    t.canvas = t.draw();
-    t.thumb = makeThumbFromCanvas(t.canvas, 240);
-  });
+  { id:'flor',    name:'Flor',            imageUrl:'templates/flor.png',    draw: drawFlower  },
+  { id:'snowman', name:'Muñeco de nieve', imageUrl:'templates/snowman.png', draw: drawSnowman },
+  { id:'witch',   name:'Bruja',           imageUrl:'templates/witch.png',   draw: drawWitch   },
+  { id:'house',   name:'Casa',            imageUrl:'templates/house.png',   draw: drawHouse   }
+];
+TEMPLATES.forEach(t => {
+  t.canvas = t.draw();                                  // fallback dibujado
+  t.thumb  = makeThumbFromCanvas(t.canvas, 240);
+});
+
+// Carga las imágenes manuales de /templates/. Si no existen, deja las dibujadas.
+async function loadCustomTemplates(){
+  for(const t of TEMPLATES){
+    if(!t.imageUrl) continue;
+    try{
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload  = () => resolve(i);
+        i.onerror = () => reject(new Error('missing'));
+        i.src = t.imageUrl + '?v=' + Date.now();        // cache-busting
+      });
+      const c  = document.createElement('canvas');
+      c.width  = 1000; c.height = 1000;
+      const cx = c.getContext('2d');
+      cx.fillStyle = '#ffffff';
+      cx.fillRect(0, 0, 1000, 1000);
+      const scale = Math.min(1000/img.width, 1000/img.height);
+      const dw = img.width  * scale;
+      const dh = img.height * scale;
+      cx.drawImage(img, (1000-dw)/2, (1000-dh)/2, dw, dh);
+      t.canvas = c;
+      t.thumb  = makeThumbFromCanvas(c, 240);
+    }catch(e){
+      /* fallback: se queda la versión dibujada de siempre */
+    }
+  }
+}
 
   function processImage(img){
     const maxDim = 1024;
@@ -903,20 +931,35 @@
       }
 
       async function triggerCelebration(){
-        if(state.celebrated) return;
-        state.celebrated = true;
-        updateCoverage();
-        await saveAlbumSnapshot(false);
-        await saveCurrentDrawing();
-        ctx.settings.addProgress('coloring', null, Array.from(state.usedColors));
-        celebrationModal.classList.add('show');
-        ctx.audio.playSfxTone(523.25, 0.3, 0.06);
-        setTimeout(() => ctx.audio.playSfxTone(659.25, 0.3, 0.06), 180);
-        setTimeout(() => ctx.audio.playSfxTone(783.99, 0.4, 0.06), 360);
-        ctx.audio.vibrate(60);
-        const played = await ctx.audio.playVoiceByKey('phrase:done');
-        if(!played) ctx.audio.say('lo lograste');
-      }
+  if(state.celebrated) return;
+  state.celebrated = true;
+  updateCoverage();
+  await saveAlbumSnapshot(false);
+  await saveCurrentDrawing();
+  ctx.settings.addProgress('coloring', null, Array.from(state.usedColors));
+
+  // Banner flotante no bloqueante (se muestra y se oculta solo)
+  let banner = document.getElementById('colCelebrationBanner');
+  if(!banner){
+    banner = document.createElement('div');
+    banner.id = 'colCelebrationBanner';
+    banner.innerHTML = '<span class="star">⭐</span><span>¡Lo lograste!</span>';
+    document.body.appendChild(banner);
+  }
+  banner.classList.remove('show');
+  void banner.offsetWidth;           // reinicia la animación
+  banner.classList.add('show');
+  clearTimeout(triggerCelebration._t);
+  triggerCelebration._t = setTimeout(() => banner.classList.remove('show'), 2600);
+
+  // Sonido + voz (igual que antes)
+  ctx.audio.playSfxTone(523.25, 0.3, 0.06);
+  setTimeout(() => ctx.audio.playSfxTone(659.25, 0.3, 0.06), 180);
+  setTimeout(() => ctx.audio.playSfxTone(783.99, 0.4, 0.06), 360);
+  ctx.audio.vibrate(60);
+  const played = await ctx.audio.playVoiceByKey('phrase:done');
+  if(!played) ctx.audio.say('lo lograste');
+}
 
       function exportPNG(){
         try{
@@ -1042,8 +1085,9 @@
       }
 
       showLocalScreen('template');
-      applySettings();
-      refreshTemplateScreen();
+applySettings();
+refreshTemplateScreen();                                       // pinta fallbacks al instante
+loadCustomTemplates().then(() => { if(!destroyed) refreshTemplateScreen(); });
 
       const instance = {
         destroy(){
