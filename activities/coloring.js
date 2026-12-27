@@ -350,7 +350,7 @@ async function loadCustomTemplates(){
 
   CF.registerActivity({
     id:'coloring',
-    title:'Colorear',
+    title:'Coloreando',
     emoji:'🎨',
     level:1,
     enabledByDefault:true,
@@ -738,7 +738,7 @@ async function loadCustomTemplates(){
       async function startNewFromLineSource(lineSource, name, templateId){
         await prepareForNewDrawing();
         state.lineSource = lineSource;
-        state.lineStretch = false;
+        state.lineStretch = true;
         state.templateId = templateId || ('custom-' + Date.now());
         state.templateName = name || 'Dibujo';
         state.hasDrawn = false;
@@ -777,7 +777,7 @@ async function loadCustomTemplates(){
           lc.getContext('2d').drawImage(lineImg, 0, 0);
 
           state.lineSource = lc;
-          state.lineStretch = record.lineStretch !== undefined ? record.lineStretch : true;
+          state.lineStretch = true;
           state.templateId = record.templateId;
           state.templateName = record.title || 'Dibujo';
           state.celebrated = !!record.celebrated;
@@ -952,7 +952,8 @@ async function loadCustomTemplates(){
   clearTimeout(triggerCelebration._t);
   triggerCelebration._t = setTimeout(() => banner.classList.remove('show'), 2600);
 
-  // Sonido + voz (igual que antes)
+    // Sonido + voz (protegidos 3s para que no los silencie otro botón)
+  ctx.audio.protect(3000);
   ctx.audio.playSfxTone(523.25, 0.3, 0.06);
   setTimeout(() => ctx.audio.playSfxTone(659.25, 0.3, 0.06), 180);
   setTimeout(() => ctx.audio.playSfxTone(783.99, 0.4, 0.06), 360);

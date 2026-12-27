@@ -4,6 +4,7 @@
   let audioCtx = null;
   let currentAudio = null;
   let musicInterval = null;
+  let protectUntil = 0;       // ← ventana de protección anti-cancelación
 
   function init(){
     if(!audioCtx){
@@ -50,6 +51,7 @@
   }
 
   function stopAllAudio(){
+    if(Date.now() < protectUntil) return;   // protegido: no cancela nada
     if(currentAudio){
       try{ currentAudio.pause(); currentAudio.currentTime = 0; }catch(e){}
       currentAudio = null;
@@ -63,7 +65,7 @@
     if(!CF.settings.data.voice && !force) return;
     if(!('speechSynthesis' in window)) return;
     try{
-      window.speechSynthesis.cancel();
+      if(Date.now() >= protectUntil) window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'es-ES'; u.rate = 0.85; u.pitch = 1.05; u.volume = 0.9;
       window.speechSynthesis.speak(u);
@@ -74,7 +76,7 @@
     if(!CF.settings.data.voice && !force) return false;
     const blob = await CF.storage.dbGet('voices', key);
     if(!blob) return false;
-    stopAllAudio();
+    if(Date.now() >= protectUntil) stopAllAudio();
     const url = URL.createObjectURL(blob);
     const audio = new Audio(url);
     currentAudio = audio;
@@ -87,9 +89,13 @@
   }
 
   function vibrate(ms){
-    if(!CF.settings.data.vibration) return;
-    if(navigator.vibrate) navigator.vibrate(ms || 20);
+    if(CF.settings.data.vibrate === false) return;
+    if('vibrate' in navigator){
+      try{ navigator.vibrate(ms || 30); }catch(e){}
+    }
   }
 
-  CF.audio = { init, playTone, playSfxTone, startMusic, stopMusic, stopAllAudio, say, playVoiceByKey, vibrate };
+  function protect(ms){ protectUntil = Date.now() + (ms || 3000); }
+
+  CF.audio = { init, playTone, playSfxTone, startMusic, stopMusic, stopAllAudio, say, playVoiceByKey, vibrate, protect };
 })();

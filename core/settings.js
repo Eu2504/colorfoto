@@ -15,7 +15,7 @@
     paletteSide: 'right',
     flatCrayons: false,
     reduceMotion: false,
-    enabledActivities: { coloring: true, alphabet: true, wordOrder: true }
+    enabledActivities: { coloring: true, freeTrace: true, alphabet: true, wordOrder: true, bubbles: true, vocabulary: true }
   };
 
   let settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));

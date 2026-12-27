@@ -2,17 +2,17 @@
   'use strict';
   const CF = window.CF = window.CF || {};
 
-  const WORDS = [
-    { word:'SOL',   emoji:'☀️' },
-    { word:'PEZ',   emoji:'🐟' },
-    { word:'LUNA',  emoji:'🌙' },
-    { word:'CASA',  emoji:'🏠' },
-    { word:'GATO',  emoji:'🐱' },
-    { word:'FLOR',  emoji:'🌸' },
-    { word:'TREN',  emoji:'🚂' },
-    { word:'VACA',  emoji:'🐄' },
-    { word:'MANO',  emoji:'✋' },
-    { word:'PATO',  emoji:'🦆' }
+    const WORDS = [
+    { word:'SOL',   emoji:'☀️', letter:'S' },
+    { word:'PEZ',   emoji:'🐟', letter:'P' },
+    { word:'LUNA',  emoji:'🌙', letter:'L' },
+    { word:'CASA',  emoji:'🏠', letter:'C' },
+    { word:'GATO',  emoji:'🐱', letter:'G' },
+    { word:'FLOR',  emoji:'🌸', letter:'F' },
+    { word:'TREN',  emoji:'🚂', letter:'T' },
+    { word:'VACA',  emoji:'🐄', letter:'V' },
+    { word:'MANO',  emoji:'✋', letter:'M' },
+    { word:'PATO',  emoji:'🦆', letter:'P' }
   ];
 
   function shuffle(arr){
@@ -104,6 +104,11 @@
         const word = currentItem.word;
 
         imageEl.textContent = currentItem.emoji;
+        const img = new Image();
+        img.alt = currentItem.word;
+        img.onload  = () => { imageEl.replaceChildren(img); };
+        img.onerror = () => { /* deja el emoji */ };
+        img.src = 'templates/abecedario-' + currentItem.letter + '.png?v=' + Date.now();
 
         slotsEl.innerHTML = '';
         for(let i=0; i<word.length; i++){

@@ -17,6 +17,7 @@
     { letter:'L', word:'Luna',      emoji:'🌙' },
     { letter:'M', word:'Manzana',   emoji:'🍎' },
     { letter:'N', word:'Nube',      emoji:'☁️' },
+    { letter:'Ñ', word:'Ñandú',     emoji:'🦤' },
     { letter:'O', word:'Ojo',       emoji:'👁️' },
     { letter:'P', word:'Pez',       emoji:'🐟' },
     { letter:'Q', word:'Queso',     emoji:'🧀' },
@@ -25,6 +26,9 @@
     { letter:'T', word:'Tren',      emoji:'🚂' },
     { letter:'U', word:'Uva',       emoji:'🍇' },
     { letter:'V', word:'Vaca',      emoji:'🐄' },
+    { letter:'W', word:'Wafle',     emoji:'🧇' },
+    { letter:'X', word:'Xilófono',  emoji:'🎼' },
+    { letter:'Y', word:'Yate',      emoji:'🛥️' },
     { letter:'Z', word:'Zorro',     emoji:'🦊' }
   ];
 
@@ -90,12 +94,21 @@
         if(!played) ctx.audio.say(`¿Con qué letra empieza ${item.word}?`);
       }
 
-      function render(){
+            function render(){
         if(destroyed) return;
         locked = false;
         const item = LETTERS[index % LETTERS.length];
+
+        // Imagen real si existe; emoji como respaldo
         imageEl.textContent = item.emoji;
-        wordEl.textContent = '?' + item.word.slice(1);
+        const img = new Image();
+        img.alt = item.word;
+        img.onload = () => { imageEl.replaceChildren(img); };
+        img.onerror = () => { /* deja el emoji */ };
+        img.src = 'templates/abecedario-' + item.letter + '.png?v=' + Date.now();
+
+        // "_" en vez de "?" para que el niño no se confunda
+        wordEl.textContent = '_' + item.word.slice(1);
 
         const correct = item.letter;
         const options = [correct];
