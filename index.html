@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1976D2">
+<title>ColorFoto Calma</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- MENÚ DEL NIÑO -->
+  <div id="menuScreen" class="screen active">
+    <h1>ColorFoto <span>Calma</span></h1>
+    <p class="subtitle">¿Qué quieres hacer hoy?</p>
+    <div class="child-menu" id="childMenu"></div>
+  </div>
+
+  <!-- CONTENEDOR DE ACTIVIDADES -->
+  <div id="activityRoot"></div>
+
+  <!-- MODALES GLOBALES -->
+  <div id="authModal" class="modal">
+    <div class="modal-content">
+      <h2>Zona adulto</h2>
+      <p>Responde para continuar.</p>
+      <strong style="font-size:1.4rem" id="authQuestion"></strong>
+      <div class="auth-options" id="authOptions"></div>
+      <div class="modal-actions" style="justify-content:center">
+        <button class="modal-btn neutral" id="authCancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adultPanelModal" class="modal">
+    <div class="modal-content adult-panel">
+      <div class="adult-header">
+        <h2>Zona adulto</h2>
+        <button class="modal-close" id="closeAdultPanel">✕</button>
+      </div>
+      <div class="adult-tabs" id="adultTabs">
+        <button data-tab="ajustes">Ajustes</button>
+        <button data-tab="actividades">Actividades</button>
+        <button data-tab="voces">Voces</button>
+        <button data-tab="progreso">Progreso</button>
+        <button data-tab="dibujos">Dibujos</button>
+        <button data-tab="album">Mis dibujos</button>
+      </div>
+      <div id="adultContent" class="adult-content"></div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="modal">
+    <div class="modal-content">
+      <h2 id="confirmTitle">Confirmar</h2>
+      <p id="confirmText"></p>
+      <div class="modal-actions">
+        <button class="modal-btn neutral" id="confirmCancel">Cancelar</button>
+        <button class="modal-btn danger" id="confirmOk">Sí</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="messageModal" class="modal">
+    <div class="modal-content">
+      <h2 id="messageTitle">Aviso</h2>
+      <p id="messageText"></p>
+      <div class="modal-actions">
+        <button class="modal-btn primary" id="messageOk">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <button id="adultButton" title="Ajustes" aria-label="Ajustes">⚙️</button>
+  <div id="toast"></div>
+</div>
+
+<input type="file" id="fileInputCamera" accept="image/*" capture="environment" style="display:none">
+<input type="file" id="fileInputGallery" accept="image/*" style="display:none">
+
+<script src="core/storage.js"></script>
+<script src="core/settings.js"></script>
+<script src="core/audio.js"></script>
+<script src="core/ui.js"></script>
+<script src="core/registry.js"></script>
+<script src="core/pointer.js"></script>
+<script src="activities/coloring.js"></script>
+<script src="activities/alphabet.js"></script>
+<script src="activities/wordOrder.js"></script>
+<script src="core/adult.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

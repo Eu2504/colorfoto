@@ -1,0 +1,15 @@
+{
+  "name": "ColorFoto Calma",
+  "short_name": "ColorFoto",
+  "description": "App educativa para colorear con calma, sin anuncios y offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#F7F3EA",
+  "theme_color": "#1976D2",
+  "lang": "es",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
