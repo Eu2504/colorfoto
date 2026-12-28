@@ -32,6 +32,9 @@
       let lastTime = performance.now();
       let spawnTimer = 0;
       let dpr = 1;
+      let speedTarget = 1;
+      let speedCur = 1;
+      let speedTimer = 3;
 
       function resize(){
         const rect = canvas.getBoundingClientRect();
@@ -101,11 +104,26 @@
         c2d.beginPath(); c2d.arc(r.x, r.y, r.r, 0, Math.PI*2); c2d.stroke();
         c2d.restore();
       }
+      function pickSpeedTarget(){
+        const r = Math.random();
+        if(r < 0.4)       speedTarget = 0.45 + Math.random()*0.25;   // lento
+        else if(r < 0.7)  speedTarget = 0.95 + Math.random()*0.20;   // medio
+        else              speedTarget = 1.55 + Math.random()*0.70;   // rápido
+      }
+      pickSpeedTarget();
 
-      function loop(now){
+            function loop(now){
         if(!running) return;
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
+
+        // Cambios suaves entre lento ↔ rápido (cada 4–8 s)
+        speedTimer -= dt;
+        if(speedTimer <= 0){
+          pickSpeedTarget();
+          speedTimer = 4 + Math.random() * 4;
+        }
+        speedCur += (speedTarget - speedCur) * Math.min(1, dt * 1.5);
 
         spawnTimer -= dt;
         if(spawnTimer <= 0){
@@ -115,7 +133,7 @@
 
         for(const b of bubbles){
           if(!b.alive) continue;
-          b.y -= b.speed * dt;
+          b.y -= b.speed * speedCur * dt;
           b.wobble += b.wobbleSpeed * dt;
           b.x += Math.sin(b.wobble) * b.wobbleAmp * dt;
         }

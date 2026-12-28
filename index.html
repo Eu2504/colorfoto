@@ -15,7 +15,7 @@
 
   <!-- MENÚ DEL NIÑO -->
   <div id="menuScreen" class="screen active">
-    <h1>ColorFoto <span>Calma</span></h1>
+    <h1 class="rainbow-title" aria-label="Aprendo con Niurka"><span style="color:#E53935;text-shadow:0 2px 0 rgba(0,0,0,.18)">A</span><span style="color:#FB8C00;text-shadow:0 2px 0 rgba(0,0,0,.18)">p</span><span style="color:#E5A800;text-shadow:0 2px 0 rgba(0,0,0,.18)">r</span><span style="color:#43A047;text-shadow:0 2px 0 rgba(0,0,0,.18)">e</span><span style="color:#1976D2;text-shadow:0 2px 0 rgba(0,0,0,.18)">n</span><span style="color:#3F51B5;text-shadow:0 2px 0 rgba(0,0,0,.18)">d</span><span style="color:#8E24AA;text-shadow:0 2px 0 rgba(0,0,0,.18)">o</span> <span style="color:#E53935;text-shadow:0 2px 0 rgba(0,0,0,.18)">c</span><span style="color:#FB8C00;text-shadow:0 2px 0 rgba(0,0,0,.18)">o</span><span style="color:#E5A800;text-shadow:0 2px 0 rgba(0,0,0,.18)">n</span> <span style="color:#43A047;text-shadow:0 2px 0 rgba(0,0,0,.18)">N</span><span style="color:#1976D2;text-shadow:0 2px 0 rgba(0,0,0,.18)">i</span><span style="color:#3F51B5;text-shadow:0 2px 0 rgba(0,0,0,.18)">u</span><span style="color:#8E24AA;text-shadow:0 2px 0 rgba(0,0,0,.18)">r</span><span style="color:#E53935;text-shadow:0 2px 0 rgba(0,0,0,.18)">k</span><span style="color:#FB8C00;text-shadow:0 2px 0 rgba(0,0,0,.18)">a</span></h1>
     <p class="subtitle">¿Qué quieres hacer hoy?</p>
     <div class="child-menu" id="childMenu"></div>
   </div>
@@ -96,5 +96,47 @@
 <script src="activities/vocabulary.js"></script>
 <script src="core/adult.js"></script>
 <script src="app.js"></script>
+<script>
+(function(){
+  const MENU_IMGS = {
+    'Coloreando':    'templates/menu-colorear.png',
+    'Trazo libre':   'templates/menu-trazo.png',
+    'Abecedario':    'templates/menu-abecedario.png',
+    'Ordena letras': 'templates/menu-ordena.png',
+    'Burbujas':      'templates/menu-burbujas.png',
+    'Vocabulario':   'templates/menu-vocabulario.png'
+  };
+
+  function decorate(){
+    document.querySelectorAll('#childMenu .child-card').forEach(card => {
+      if(card.dataset.decorated) return;
+      const titleEl = card.querySelector('.title');
+      if(!titleEl) return;
+      const txt = titleEl.textContent.trim();
+      const url = MENU_IMGS[txt];
+      if(!url) return;
+      card.dataset.decorated = '1';
+      card.classList.add('has-image');
+      const img = document.createElement('img');
+      img.className = 'card-bg';
+      img.alt = '';
+      img.src = url + '?v=' + Date.now();
+      img.onerror = () => { img.remove(); card.classList.remove('has-image'); card.dataset.decorated = ''; };
+      card.insertBefore(img, card.firstChild);
+    });
+  }
+
+  const menuScreen = document.getElementById('menuScreen');
+  if(menuScreen){
+    new MutationObserver(decorate).observe(menuScreen, {
+      childList:true, subtree:true,
+      attributes:true, attributeFilter:['class']
+    });
+    if(menuScreen.classList.contains('active')) decorate();
+  }
+  setTimeout(decorate, 200);
+  setTimeout(decorate, 800);
+})();
+</script>
 </body>
 </html>
