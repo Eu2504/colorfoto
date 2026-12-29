@@ -549,3 +549,20 @@ body.calma-tea .tea-progress{ display: block; }
 }
 body.calma-tea #colBtnDone{ display: flex; }
 #colBtnDone:active{ transform: scale(.95); }
+/* Loader de arranque */
+.boot-loader{
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  z-index: 999;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #5b6568;
+  transition: opacity .35s ease;
+}
+.boot-loader.hide{
+  opacity: 0;
+  pointer-events: none;
+}
