@@ -248,44 +248,42 @@
   }
 
   const TEMPLATES = [
-  { id:'flor',    name:'Flor',            imageUrl:'templates/flor.png',    draw: drawFlower  },
-  { id:'snowman', name:'Muñeco de nieve', imageUrl:'templates/snowman.png', draw: drawSnowman },
-  { id:'witch',   name:'Bruja',           imageUrl:'templates/witch.png',   draw: drawWitch   },
-    { id:'house',   name:'Casa',            imageUrl:'templates/house.png',   draw: drawHouse   },
-    { id:'blank',   name:'Hoja en blanco',   draw: () => newTemplateCanvas().c }
-];
-TEMPLATES.forEach(t => {
-  t.canvas = t.draw();                                  // fallback dibujado
-  t.thumb  = makeThumbFromCanvas(t.canvas, 240);
-});
-
-// Carga las imágenes manuales de /templates/. Si no existen, deja las dibujadas.
-async function loadCustomTemplates(){
-  for(const t of TEMPLATES){
-    if(!t.imageUrl) continue;
+    { id:'flor',    name:'Flor',            imageUrl:'templates/flor.png',    draw: drawFlower  },
+    { id:'snowman', name:'Muñeco de nieve', imageUrl:'templates/snowman.png', draw: drawSnowman },
+    { id:'witch',   name:'Bruja',           imageUrl:'templates/witch.png',   draw: drawWitch   },
+    { id:'house',   name:'Casa',            imageUrl:'templates/house.png',   draw: drawHouse   }
+  ];
+  TEMPLATES.forEach(t => {
     try{
-      const img = await new Promise((resolve, reject) => {
-        const i = new Image();
-        i.onload  = () => resolve(i);
-        i.onerror = () => reject(new Error('missing'));
-        i.src = t.imageUrl + '?v=' + Date.now();        // cache-busting
-      });
-      const c  = document.createElement('canvas');
-      c.width  = 1000; c.height = 1000;
-      const cx = c.getContext('2d');
-      cx.fillStyle = '#ffffff';
-      cx.fillRect(0, 0, 1000, 1000);
-      const scale = Math.min(1000/img.width, 1000/img.height);
-      const dw = img.width  * scale;
-      const dh = img.height * scale;
-      cx.drawImage(img, (1000-dw)/2, (1000-dh)/2, dw, dh);
-      t.canvas = c;
-      t.thumb  = makeThumbFromCanvas(c, 240);
-    }catch(e){
-      /* fallback: se queda la versión dibujada de siempre */
+      t.canvas = t.draw();
+      t.thumb = makeThumbFromCanvas(t.canvas, 240);
+    }catch(e){ /* noop */ }
+  });
+
+  async function loadCustomTemplates(){
+    for(const t of TEMPLATES){
+      if(!t.imageUrl) continue;
+      try{
+        const img = await new Promise((resolve, reject) => {
+          const i = new Image();
+          i.onload  = () => resolve(i);
+          i.onerror = () => reject(new Error('missing'));
+          i.src = t.imageUrl + '?v=' + Date.now();
+        });
+        const c = document.createElement('canvas');
+        c.width = 1000; c.height = 1000;
+        const cx = c.getContext('2d');
+        cx.fillStyle = '#ffffff';
+        cx.fillRect(0,0,1000,1000);
+        const scale = Math.min(1000/img.width, 1000/img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        cx.drawImage(img, (1000-dw)/2, (1000-dh)/2, dw, dh);
+        t.canvas = c;
+        t.thumb = makeThumbFromCanvas(c, 240);
+      }catch(e){ /* fallback */ }
     }
   }
-}
 
   function processImage(img){
     const maxDim = 1024;
@@ -349,6 +347,9 @@ async function loadCustomTemplates(){
   if(camInput) camInput.addEventListener('change', handleFile);
   if(galInput) galInput.addEventListener('change', handleFile);
 
+  /* ============================================================
+     REGISTRO DE LA ACTIVIDAD
+     ============================================================ */
   CF.registerActivity({
     id:'coloring',
     title:'Coloreando',
@@ -358,6 +359,7 @@ async function loadCustomTemplates(){
     order:1,
 
     mount(root, ctx){
+      /* ---------- HTML completo (incluye botones TEA) ---------- */
       root.innerHTML = `
         <div class="cf-screen" id="col-templateScreen">
           <button class="home-float" id="colTemplateHome" title="Inicio">🏠</button>
@@ -370,7 +372,7 @@ async function loadCustomTemplates(){
           </div>
         </div>
 
-                <div class="cf-screen" id="col-editorScreen">
+        <div class="cf-screen" id="col-editorScreen">
           <div id="colCanvasArea">
             <div id="colSheetFrame">
               <canvas id="colDrawCanvas"></canvas>
@@ -384,12 +386,17 @@ async function loadCustomTemplates(){
               <button class="tool-btn" id="colBtnEraser">🧽 Borrar</button>
               <button class="tool-btn" id="colBtnHome">🏠 Inicio</button>
             </div>
-                        <div class="palette-wrap">
+            <div class="palette-wrap">
               <div class="palette" id="colPalette"></div>
             </div>
           </aside>
           <div class="tea-instruction" id="colInstruction">Pinta con el color que quieras</div>
           <button id="colBtnDone" title="Ya terminé">✓ Ya terminé</button>
+          <button class="next-arrow" id="colBtnNext" title="Siguiente dibujo" aria-label="Siguiente">
+            <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 6 15 12 9 18"/>
+            </svg>
+          </button>
         </div>
 
         <div id="colCelebrationModal" class="modal">
@@ -405,27 +412,28 @@ async function loadCustomTemplates(){
         </div>
       `;
 
-      const templateScreen = root.querySelector('#col-templateScreen');
-      const editorScreen = root.querySelector('#col-editorScreen');
-      const templateGrid = root.querySelector('#colTemplateGrid');
-      const savedGrid = root.querySelector('#colSavedGrid');
-      const savedSection = root.querySelector('#colSavedSection');
-      const btnTemplateHome = root.querySelector('#colTemplateHome');
-      const btnHome = root.querySelector('#colBtnHome');
-      const drawCanvas = root.querySelector('#colDrawCanvas');
-      const lineCanvas = root.querySelector('#colLineCanvas');
-      const sheetFrame = root.querySelector('#colSheetFrame');
-      const whiteBadge = root.querySelector('#colWhiteBadge');
-      const sidebar = root.querySelector('.sidebar');
-      const paletteEl = root.querySelector('#colPalette');
-      const btnPencil = root.querySelector('#colBtnPencil');
-      const btnEraser = root.querySelector('#colBtnEraser');
-      const celebrationModal = root.querySelector('#colCelebrationModal');
-      const btnContinue = root.querySelector('#colBtnContinue');
-      const btnNew = root.querySelector('#colBtnNew');
-      const btnNext = root.querySelector('#colBtnNext');
-      const btnDone = root.querySelector('#colBtnDone');
-      const colInstruction = root.querySelector('#colInstruction');
+      /* ---------- Referencias (null-safe) ---------- */
+      const templateScreen     = root.querySelector('#col-templateScreen');
+      const editorScreen       = root.querySelector('#col-editorScreen');
+      const templateGrid       = root.querySelector('#colTemplateGrid');
+      const savedGrid          = root.querySelector('#colSavedGrid');
+      const savedSection       = root.querySelector('#colSavedSection');
+      const btnTemplateHome    = root.querySelector('#colTemplateHome');
+      const btnHome            = root.querySelector('#colBtnHome');
+      const drawCanvas         = root.querySelector('#colDrawCanvas');
+      const lineCanvas         = root.querySelector('#colLineCanvas');
+      const sheetFrame         = root.querySelector('#colSheetFrame');
+      const whiteBadge         = root.querySelector('#colWhiteBadge');
+      const sidebar            = root.querySelector('.sidebar');
+      const paletteEl          = root.querySelector('#colPalette');
+      const btnPencil          = root.querySelector('#colBtnPencil');
+      const btnEraser          = root.querySelector('#colBtnEraser');
+      const celebrationModal   = root.querySelector('#colCelebrationModal');
+      const btnContinue        = root.querySelector('#colBtnContinue');
+      const btnNew             = root.querySelector('#colBtnNew');
+      const btnNext            = root.querySelector('#colBtnNext');
+      const btnDone            = root.querySelector('#colBtnDone');
+      const colInstruction     = root.querySelector('#colInstruction');
 
       let dctx = null;
       let lctx = null;
@@ -442,7 +450,7 @@ async function loadCustomTemplates(){
         colorName: COLORS[DEFAULT_COLOR_INDEX].name,
         tool: 'pencil',
         lineSource: null,
-        lineStretch: false,
+        lineStretch: true,
         templateId: null,
         templateName: 'Dibujo',
         hasDrawn: false,
@@ -455,11 +463,22 @@ async function loadCustomTemplates(){
         sourceAlbumId: null
       };
 
+      /* ---------- Helpers de UI ---------- */
       function showLocalScreen(name){
         templateScreen.classList.toggle('active', name === 'template');
         editorScreen.classList.toggle('active', name === 'editor');
       }
 
+      function setDoneVisible(v){
+        if(!btnDone) return;
+        btnDone.style.display = v ? '' : 'none';
+      }
+      function setNextVisible(v){
+        if(!btnNext) return;
+        btnNext.classList.toggle('show', v);
+      }
+
+      /* ---------- Canvas ---------- */
       function resizeCanvases(force){
         const cssW = sheetFrame.clientWidth;
         const cssH = sheetFrame.clientHeight;
@@ -546,7 +565,7 @@ async function loadCustomTemplates(){
         const W = drawCanvas.width, H = drawCanvas.height;
         const isEraser = state.tool === 'eraser';
         const scaleFactor = Math.max(0.7, W/800);
-        const baseBrush = ctx.settings.data.brushSize * scaleFactor;
+        const baseBrush = (ctx.settings.data.brushSize || 28) * scaleFactor;
         const brush = isEraser ? baseBrush*1.8 : baseBrush;
 
         dctx.save();
@@ -580,6 +599,7 @@ async function loadCustomTemplates(){
         dctx.restore();
       }
 
+      /* ---------- Sonido de pincel ---------- */
       function startPencilSound(){
         if(pencilSoundTimer) return;
         const tick = () => {
@@ -587,7 +607,9 @@ async function loadCustomTemplates(){
             pencilSoundTimer = null;
             return;
           }
-          ctx.audio.playSfxTone(180 + Math.random()*80, 0.08, 0.022);
+          if(typeof ctx.audio.playSfxTone === 'function'){
+            ctx.audio.playSfxTone(180 + Math.random()*80, 0.08, 0.022);
+          }
           pencilSoundTimer = setTimeout(tick, 180);
         };
         tick();
@@ -596,6 +618,7 @@ async function loadCustomTemplates(){
         if(pencilSoundTimer){ clearTimeout(pencilSoundTimer); pencilSoundTimer = null; }
       }
 
+      /* ---------- Cobertura ---------- */
       function computeCoverage(){
         if(!dctx || !state.inkBBox) return 0;
         const b = state.inkBBox;
@@ -623,20 +646,23 @@ async function loadCustomTemplates(){
         return state.coverage;
       }
 
+      function threshold(){
+        const s = ctx.settings.data;
+        return s.calmaTea ? (s.teaThreshold || 0.55) : (s.threshold || 0.90);
+      }
+
       function scheduleCoverageCheck(){
         if(coverageTimer) clearTimeout(coverageTimer);
         coverageTimer = setTimeout(() => {
           coverageTimer = null;
           updateCoverage();
-        const thr = ctx.settings.data.calmaTea
-            ? (ctx.settings.data.teaThreshold || 0.55)
-            : ctx.settings.data.threshold;
-          if(state.coverage >= thr && !state.celebrated && state.hasDrawn){
+          if(state.coverage >= threshold() && !state.celebrated && state.hasDrawn){
             triggerCelebration();
           }
         }, 450);
       }
 
+      /* ---------- Composición / guardado ---------- */
       function compositeCanvas(maxW){
         const sw = drawCanvas.width, sh = drawCanvas.height;
         const scale = maxW ? Math.min(1, maxW/sw) : 1;
@@ -677,7 +703,7 @@ async function loadCustomTemplates(){
       }
 
       function scheduleCurrentSave(){
-        if(!ctx.settings.data.autosave) return;
+        if(ctx.settings.data.autosave === false) return;
         if(autoSaveTimer) clearTimeout(autoSaveTimer);
         autoSaveTimer = setTimeout(() => {
           autoSaveTimer = null;
@@ -745,6 +771,7 @@ async function loadCustomTemplates(){
         });
       }
 
+      /* ---------- Abrir dibujos ---------- */
       async function startNewFromLineSource(lineSource, name, templateId){
         await prepareForNewDrawing();
         state.lineSource = lineSource;
@@ -756,8 +783,12 @@ async function loadCustomTemplates(){
         state.celebrated = false;
         state.coverage = 0;
         state.usedColors = new Set();
-        btnNext.classList.remove('show');
-        if(btnDone) btnDone.style.display = '';
+
+        setNextVisible(false);
+        setDoneVisible(true);
+
+        if(colInstruction) colInstruction.textContent = 'Pinta con el color que quieras';
+
         showLocalScreen('editor');
         resizeCanvases(true);
         requestAnimationFrame(() => resizeCanvases(true));
@@ -792,14 +823,17 @@ async function loadCustomTemplates(){
           state.templateId = record.templateId;
           state.templateName = record.title || 'Dibujo';
           state.celebrated = !!record.celebrated;
-          btnNext.classList.toggle('show', state.celebrated);
-          if(btnDone) btnDone.style.display = state.celebrated ? 'none' : '';
           state.hasDrawn = record.hasDrawing !== undefined ? record.hasDrawing : true;
           state.dirty = false;
           state.currentSaved = true;
           state.coverage = record.coverage || 0;
           state.usedColors = new Set();
           state.sourceAlbumId = record.id !== 'current' ? record.id : null;
+
+          setNextVisible(state.celebrated);
+          setDoneVisible(!state.celebrated);
+
+          if(colInstruction) colInstruction.textContent = 'Pinta con el color que quieras';
 
           showLocalScreen('editor');
           resizeCanvases(true);
@@ -832,6 +866,7 @@ async function loadCustomTemplates(){
         if(idleTimer) clearTimeout(idleTimer);
       }
 
+      /* ---------- Grid de plantillas ---------- */
       function makeCard(thumb, label, className, onClick){
         const card = document.createElement('button');
         card.type = 'button';
@@ -844,10 +879,13 @@ async function loadCustomTemplates(){
       async function refreshTemplateScreen(){
         templateGrid.innerHTML = '';
         TEMPLATES.forEach(t => {
-          templateGrid.appendChild(makeCard(t.thumb, t.name, '', () => startTemplate(t.id)));
+          if(t.thumb){
+            templateGrid.appendChild(makeCard(t.thumb, t.name, '', () => startTemplate(t.id)));
+          }
         });
 
-        const all = await ctx.storage.dbGetAll('drawings');
+        let all = [];
+        try{ all = await ctx.storage.dbGetAll('drawings'); }catch(e){ all = []; }
         const current = all.find(r => r.id === 'current' && r.hasDrawing);
         const album = all.filter(r => r.id !== 'current')
           .sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -865,9 +903,10 @@ async function loadCustomTemplates(){
           p.textContent = 'Todavía no hay dibujos guardados. Colorea uno y se guardará aquí.';
           savedGrid.appendChild(p);
         }
-        savedSection.style.display = 'block';
+        if(savedSection) savedSection.style.display = 'block';
       }
 
+      /* ---------- Paleta ---------- */
       function markSelected(hex){
         root.querySelectorAll('.crayon-btn').forEach(b => {
           b.classList.toggle('selected', b.dataset.hex === hex);
@@ -876,13 +915,15 @@ async function loadCustomTemplates(){
 
       function updateWhiteMode(){
         const isWhite = state.colorName === 'Blanco';
-        sheetFrame.classList.toggle('white-mode', isWhite);
+        if(sheetFrame) sheetFrame.classList.toggle('white-mode', isWhite);
       }
 
       function rebuildPalette(){
-        const count = ctx.settings.data.calmaTea
-          ? 4
-          : (ctx.settings.data.paletteCount === 6 ? 6 : 12);
+        const s = ctx.settings.data;
+        let count;
+        if(s.calmaTea) count = 4;
+        else count = s.paletteCount === 6 ? 6 : 12;
+
         const allowed = COLORS.slice(0, count);
         if(!allowed.some(c => c.hex === state.color)){
           state.color = allowed[0].hex;
@@ -899,11 +940,11 @@ async function loadCustomTemplates(){
           const ls = labelStyleFor(c);
           btn.style.setProperty('--label-color', ls.color);
           btn.style.setProperty('--label-stroke', ls.stroke);
-          btn.innerHTML = `${crayonSVG(c, i, ctx.settings.data.flatCrayons)}<span class="crayon-label">${c.name}</span>`;
+          btn.innerHTML = `${crayonSVG(c, i, s.flatCrayons)}<span class="crayon-label">${c.name}</span>`;
           btn.addEventListener('click', () => selectColor(c));
           paletteEl.appendChild(btn);
         });
-        sidebar.classList.toggle('flat-crayons', ctx.settings.data.flatCrayons);
+        sidebar.classList.toggle('flat-crayons', s.flatCrayons);
         markSelected(state.color);
         updateWhiteMode();
       }
@@ -921,12 +962,15 @@ async function loadCustomTemplates(){
         ctx.audio.vibrate(15);
         const played = await ctx.audio.playVoiceByKey('color:' + c.name);
         if(!played){
-          if(!ctx.settings.data.calmaTea) ctx.audio.playSfxTone(440, 0.20, 0.06);
+          if(!ctx.settings.data.calmaTea && typeof ctx.audio.playSfxTone === 'function'){
+            ctx.audio.playSfxTone(440, 0.20, 0.06);
+          }
           ctx.audio.say(c.name);
         }
         resetIdle();
       }
 
+      /* ---------- Idle ---------- */
       function resetIdle(){
         if(idleTimer) clearTimeout(idleTimer);
         idleTimer = null;
@@ -939,13 +983,14 @@ async function loadCustomTemplates(){
           if(!destroyed && editorScreen.classList.contains('active') &&
              (!pointerController || !pointerController.isDrawing())){
             ctx.audio.playVoiceByKey('phrase:encourage').then(played => {
-              if(!played) ctx.audio.say('vamos, tu puede');
+              if(!played) ctx.audio.say('vamos, tú puedes');
             });
           }
         }, Math.max(3, ctx.settings.data.idleSeconds) * 1000);
       }
 
-            async function triggerCelebration(){
+      /* ---------- Celebración ---------- */
+      async function triggerCelebration(){
         if(state.celebrated) return;
         state.celebrated = true;
         updateCoverage();
@@ -957,7 +1002,6 @@ async function loadCustomTemplates(){
         const secs = Math.max(1, Number(s.celebrationSeconds) || 3);
         const name = (s.childName || '').trim();
 
-        // Banner flotante no bloqueante
         let banner = document.getElementById('colCelebrationBanner');
         if(!banner){
           banner = document.createElement('div');
@@ -971,19 +1015,24 @@ async function loadCustomTemplates(){
         clearTimeout(triggerCelebration._t);
         triggerCelebration._t = setTimeout(() => banner.classList.remove('show'), secs * 1000);
 
-        btnNext.classList.add('show');
-        if(btnDone) btnDone.style.display = 'none';
+        setNextVisible(true);
+        setDoneVisible(false);
+        if(colInstruction) colInstruction.textContent = '¡Muy bien! Toca ▶ para seguir';
 
-        // Sonido + voz protegidos
-        ctx.audio.protect(Math.max(3000, secs * 1000));
-        ctx.audio.playSfxTone(523.25, 0.3, 0.06);
-        setTimeout(() => ctx.audio.playSfxTone(659.25, 0.3, 0.06), 180);
-        setTimeout(() => ctx.audio.playSfxTone(783.99, 0.4, 0.06), 360);
+        if(typeof ctx.audio.protect === 'function'){
+          ctx.audio.protect(Math.max(3000, secs * 1000));
+        }
+        if(!s.calmaTea && typeof ctx.audio.playSfxTone === 'function'){
+          ctx.audio.playSfxTone(523.25, 0.3, 0.06);
+          setTimeout(() => ctx.audio.playSfxTone(659.25, 0.3, 0.06), 180);
+          setTimeout(() => ctx.audio.playSfxTone(783.99, 0.4, 0.06), 360);
+        }
         ctx.audio.vibrate(60);
         const played = await ctx.audio.playVoiceByKey('phrase:done');
         if(!played) ctx.audio.say(name ? ('lo lograste, ' + name) : 'lo lograste');
       }
 
+      /* ---------- Export / clear ---------- */
       function exportPNG(){
         try{
           const out = compositeCanvas(0);
@@ -1016,6 +1065,7 @@ async function loadCustomTemplates(){
         ctx.ui.showToast('Dibujo borrado');
       }
 
+      /* ---------- Pointer ---------- */
       pointerController = CF.createPointerController({
         canvas: drawCanvas,
         onDown(pos){
@@ -1029,7 +1079,7 @@ async function loadCustomTemplates(){
           drawSegment(pos.x, pos.y, null);
           if(!ctx.settings.data.calmaTea){
             if(state.tool === 'pencil') startPencilSound();
-            else ctx.audio.playSfxTone(120, 0.07, 0.03);
+            else if(typeof ctx.audio.playSfxTone === 'function') ctx.audio.playSfxTone(120, 0.07, 0.03);
           }
         },
         onMove(pos){
@@ -1050,13 +1100,17 @@ async function loadCustomTemplates(){
         }
       });
 
+      /* ---------- Botones ---------- */
       btnPencil.addEventListener('click', async () => {
         ctx.audio.init();
         state.tool = 'pencil';
         btnPencil.classList.add('active');
         btnEraser.classList.remove('active');
         const played = await ctx.audio.playVoiceByKey('tool:pencil');
-        if(!played){ ctx.audio.playSfxTone(520, 0.15, 0.05); ctx.audio.say('lápiz'); }
+        if(!played){
+          if(typeof ctx.audio.playSfxTone === 'function') ctx.audio.playSfxTone(520, 0.15, 0.05);
+          ctx.audio.say('lápiz');
+        }
         resetIdle();
       });
 
@@ -1066,47 +1120,62 @@ async function loadCustomTemplates(){
         btnEraser.classList.add('active');
         btnPencil.classList.remove('active');
         const played = await ctx.audio.playVoiceByKey('tool:eraser');
-        if(!played){ ctx.audio.playSfxTone(320, 0.15, 0.05); ctx.audio.say('borrador'); }
+        if(!played){
+          if(typeof ctx.audio.playSfxTone === 'function') ctx.audio.playSfxTone(320, 0.15, 0.05);
+          ctx.audio.say('borrador');
+        }
         resetIdle();
       });
 
       btnTemplateHome.addEventListener('click', () => CF.app.closeActivity());
-      btnHome.addEventListener('click', async () => {
-        await goTemplateScreen();
-      });
-            btnDone.addEventListener('click', () => {
-        if(state.celebrated) return;
-        updateCoverage();
-        if(!state.hasDrawn){
-          ctx.ui.showMessage('¡Casi!', 'Pinta un poquito antes de terminar.');
-          return;
-        }
-        triggerCelebration();
-      });
-      btnNext.addEventListener('click', async () => {
-        const idx = TEMPLATES.findIndex(t => t.id === state.templateId);
-        const next = TEMPLATES[(idx + 1) % TEMPLATES.length] || TEMPLATES[0];
-        if(next) await startTemplate(next.id);
-      });
-      
-      btnContinue.addEventListener('click', () => {
-        celebrationModal.classList.remove('show');
-        resetIdle();
-      });
+      btnHome.addEventListener('click', async () => { await goTemplateScreen(); });
 
-      btnNew.addEventListener('click', async () => {
-        celebrationModal.classList.remove('show');
-        await goTemplateScreen();
-      });
+      if(btnNext){
+        btnNext.addEventListener('click', async () => {
+          const idx = TEMPLATES.findIndex(t => t.id === state.templateId);
+          const next = TEMPLATES[(idx + 1) % TEMPLATES.length] || TEMPLATES[0];
+          if(next) await startTemplate(next.id);
+        });
+      }
 
+      if(btnDone){
+        btnDone.addEventListener('click', () => {
+          if(state.celebrated) return;
+          updateCoverage();
+          if(!state.hasDrawn){
+            ctx.ui.showMessage('¡Casi!', 'Pinta un poquito antes de terminar.');
+            return;
+          }
+          triggerCelebration();
+        });
+      }
+
+      if(btnContinue){
+        btnContinue.addEventListener('click', () => {
+          celebrationModal.classList.remove('show');
+          resetIdle();
+        });
+      }
+      if(btnNew){
+        btnNew.addEventListener('click', async () => {
+          celebrationModal.classList.remove('show');
+          await goTemplateScreen();
+        });
+      }
+
+      /* ---------- Resize / página ---------- */
       const onResize = () => {
         if(editorScreen.classList.contains('active')) resizeCanvases();
       };
       window.addEventListener('resize', onResize);
-      const ro = new ResizeObserver(() => {
-        if(editorScreen.classList.contains('active')) resizeCanvases();
-      });
-      ro.observe(sheetFrame);
+
+      let ro = null;
+      if(window.ResizeObserver){
+        ro = new ResizeObserver(() => {
+          if(editorScreen.classList.contains('active')) resizeCanvases();
+        });
+        ro.observe(sheetFrame);
+      }
 
       const onPageHide = () => {
         if(editorScreen.classList.contains('active')) saveCurrentDrawing();
@@ -1117,6 +1186,7 @@ async function loadCustomTemplates(){
       window.addEventListener('pagehide', onPageHide);
       document.addEventListener('visibilitychange', onVisibility);
 
+      /* ---------- Settings reactivos ---------- */
       function applySettings(){
         editorScreen.classList.toggle('palette-left', ctx.settings.data.paletteSide === 'left');
         sidebar.classList.toggle('flat-crayons', ctx.settings.data.flatCrayons);
@@ -1124,10 +1194,11 @@ async function loadCustomTemplates(){
       }
 
       showLocalScreen('template');
-applySettings();
-refreshTemplateScreen();                                       // pinta fallbacks al instante
-loadCustomTemplates().then(() => { if(!destroyed) refreshTemplateScreen(); });
+      applySettings();
+      refreshTemplateScreen();                                        // fallbacks inmediatos
+      loadCustomTemplates().then(() => { if(!destroyed) refreshTemplateScreen(); });
 
+      /* ---------- Instancia ---------- */
       const instance = {
         destroy(){
           destroyed = true;
@@ -1136,7 +1207,7 @@ loadCustomTemplates().then(() => { if(!destroyed) refreshTemplateScreen(); });
           if(autoSaveTimer) clearTimeout(autoSaveTimer);
           stopPencilSound();
           if(pointerController) pointerController.destroy();
-          ro.disconnect();
+          if(ro) ro.disconnect();
           window.removeEventListener('resize', onResize);
           window.removeEventListener('pagehide', onPageHide);
           document.removeEventListener('visibilitychange', onVisibility);
@@ -1161,6 +1232,9 @@ loadCustomTemplates().then(() => { if(!destroyed) refreshTemplateScreen(); });
     }
   });
 
+  /* ============================================================
+     API pública (para adultExtras / teaMode / otros)
+     ============================================================ */
   CF.coloring = {
     getTemplates(){ return TEMPLATES.map(t => ({ id:t.id, name:t.name, thumb:t.thumb })); },
     openTemplate(id){

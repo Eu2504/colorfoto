@@ -459,7 +459,7 @@ body.reduce-motion *::after{
   }
 }
 
-/* Flecha dorada "Siguiente" (compartida por Coloreando y Trazo libre) */
+/* Flecha dorada "Siguiente" (ya la tenías; verifica que exista) */
 .next-arrow{
   position:absolute;
   right:18px;bottom:18px;
@@ -478,10 +478,28 @@ body.reduce-motion *::after{
 }
 .next-arrow.show{ display:flex; }
 .next-arrow:active{ transform:scale(.94); }
-@keyframes nextPulse{
-  0%,100%{ transform:scale(1); }
-  50%{ transform:scale(1.08); }
+
+/* Botón "Ya terminé" (modo TEA) */
+#colBtnDone{
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #7CE38A 0%, #4CAF50 100%);
+  color: #fff;
+  font-weight: 900;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(76,175,80,.45), 0 0 0 3px #fff;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  gap: 8px;
 }
+body.calma-tea #colBtnDone{ display: flex; }
+#colBtnDone:active{ transform: scale(.95); }
 
 /* Banner de celebración reutilizable para Trazo libre */
 #ftCelebrationBanner{
