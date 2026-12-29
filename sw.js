@@ -1,4 +1,4 @@
-const CACHE = 'colorfoto-v7';
+const CACHE = 'colorfoto-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -18,6 +18,8 @@ const ASSETS = [
   './activities/wordOrder.js',
   './activities/bubbles.js',
   './activities/vocabulary.js',
+  './core/adultExtras.js',
+  './core/teaMode.js',
   './app.js'
 ];
 

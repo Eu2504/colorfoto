@@ -251,7 +251,8 @@
   { id:'flor',    name:'Flor',            imageUrl:'templates/flor.png',    draw: drawFlower  },
   { id:'snowman', name:'Muñeco de nieve', imageUrl:'templates/snowman.png', draw: drawSnowman },
   { id:'witch',   name:'Bruja',           imageUrl:'templates/witch.png',   draw: drawWitch   },
-  { id:'house',   name:'Casa',            imageUrl:'templates/house.png',   draw: drawHouse   }
+    { id:'house',   name:'Casa',            imageUrl:'templates/house.png',   draw: drawHouse   },
+    { id:'blank',   name:'Hoja en blanco',   draw: () => newTemplateCanvas().c }
 ];
 TEMPLATES.forEach(t => {
   t.canvas = t.draw();                                  // fallback dibujado
@@ -369,7 +370,7 @@ async function loadCustomTemplates(){
           </div>
         </div>
 
-        <div class="cf-screen" id="col-editorScreen">
+                <div class="cf-screen" id="col-editorScreen">
           <div id="colCanvasArea">
             <div id="colSheetFrame">
               <canvas id="colDrawCanvas"></canvas>
@@ -383,10 +384,12 @@ async function loadCustomTemplates(){
               <button class="tool-btn" id="colBtnEraser">🧽 Borrar</button>
               <button class="tool-btn" id="colBtnHome">🏠 Inicio</button>
             </div>
-            <div class="palette-wrap">
+                        <div class="palette-wrap">
               <div class="palette" id="colPalette"></div>
             </div>
           </aside>
+          <div class="tea-instruction" id="colInstruction">Pinta con el color que quieras</div>
+          <button id="colBtnDone" title="Ya terminé">✓ Ya terminé</button>
         </div>
 
         <div id="colCelebrationModal" class="modal">
@@ -420,6 +423,9 @@ async function loadCustomTemplates(){
       const celebrationModal = root.querySelector('#colCelebrationModal');
       const btnContinue = root.querySelector('#colBtnContinue');
       const btnNew = root.querySelector('#colBtnNew');
+      const btnNext = root.querySelector('#colBtnNext');
+      const btnDone = root.querySelector('#colBtnDone');
+      const colInstruction = root.querySelector('#colInstruction');
 
       let dctx = null;
       let lctx = null;
@@ -622,7 +628,10 @@ async function loadCustomTemplates(){
         coverageTimer = setTimeout(() => {
           coverageTimer = null;
           updateCoverage();
-          if(state.coverage >= ctx.settings.data.threshold && !state.celebrated && state.hasDrawn){
+        const thr = ctx.settings.data.calmaTea
+            ? (ctx.settings.data.teaThreshold || 0.55)
+            : ctx.settings.data.threshold;
+          if(state.coverage >= thr && !state.celebrated && state.hasDrawn){
             triggerCelebration();
           }
         }, 450);
@@ -668,6 +677,7 @@ async function loadCustomTemplates(){
       }
 
       function scheduleCurrentSave(){
+        if(!ctx.settings.data.autosave) return;
         if(autoSaveTimer) clearTimeout(autoSaveTimer);
         autoSaveTimer = setTimeout(() => {
           autoSaveTimer = null;
@@ -746,7 +756,8 @@ async function loadCustomTemplates(){
         state.celebrated = false;
         state.coverage = 0;
         state.usedColors = new Set();
-
+        btnNext.classList.remove('show');
+        if(btnDone) btnDone.style.display = '';
         showLocalScreen('editor');
         resizeCanvases(true);
         requestAnimationFrame(() => resizeCanvases(true));
@@ -781,6 +792,8 @@ async function loadCustomTemplates(){
           state.templateId = record.templateId;
           state.templateName = record.title || 'Dibujo';
           state.celebrated = !!record.celebrated;
+          btnNext.classList.toggle('show', state.celebrated);
+          if(btnDone) btnDone.style.display = state.celebrated ? 'none' : '';
           state.hasDrawn = record.hasDrawing !== undefined ? record.hasDrawing : true;
           state.dirty = false;
           state.currentSaved = true;
@@ -867,7 +880,9 @@ async function loadCustomTemplates(){
       }
 
       function rebuildPalette(){
-        const count = ctx.settings.data.paletteCount === 6 ? 6 : 12;
+        const count = ctx.settings.data.calmaTea
+          ? 4
+          : (ctx.settings.data.paletteCount === 6 ? 6 : 12);
         const allowed = COLORS.slice(0, count);
         if(!allowed.some(c => c.hex === state.color)){
           state.color = allowed[0].hex;
@@ -906,7 +921,7 @@ async function loadCustomTemplates(){
         ctx.audio.vibrate(15);
         const played = await ctx.audio.playVoiceByKey('color:' + c.name);
         if(!played){
-          ctx.audio.playSfxTone(440, 0.20, 0.06);
+          if(!ctx.settings.data.calmaTea) ctx.audio.playSfxTone(440, 0.20, 0.06);
           ctx.audio.say(c.name);
         }
         resetIdle();
@@ -930,37 +945,44 @@ async function loadCustomTemplates(){
         }, Math.max(3, ctx.settings.data.idleSeconds) * 1000);
       }
 
-      async function triggerCelebration(){
-  if(state.celebrated) return;
-  state.celebrated = true;
-  updateCoverage();
-  await saveAlbumSnapshot(false);
-  await saveCurrentDrawing();
-  ctx.settings.addProgress('coloring', null, Array.from(state.usedColors));
+            async function triggerCelebration(){
+        if(state.celebrated) return;
+        state.celebrated = true;
+        updateCoverage();
+        await saveAlbumSnapshot(false);
+        await saveCurrentDrawing();
+        ctx.settings.addProgress('coloring', null, Array.from(state.usedColors));
 
-  // Banner flotante no bloqueante (se muestra y se oculta solo)
-  let banner = document.getElementById('colCelebrationBanner');
-  if(!banner){
-    banner = document.createElement('div');
-    banner.id = 'colCelebrationBanner';
-    banner.innerHTML = '<span class="star">⭐</span><span>¡Lo lograste!</span>';
-    document.body.appendChild(banner);
-  }
-  banner.classList.remove('show');
-  void banner.offsetWidth;           // reinicia la animación
-  banner.classList.add('show');
-  clearTimeout(triggerCelebration._t);
-  triggerCelebration._t = setTimeout(() => banner.classList.remove('show'), 2600);
+        const s = ctx.settings.data;
+        const secs = Math.max(1, Number(s.celebrationSeconds) || 3);
+        const name = (s.childName || '').trim();
 
-    // Sonido + voz (protegidos 3s para que no los silencie otro botón)
-  ctx.audio.protect(3000);
-  ctx.audio.playSfxTone(523.25, 0.3, 0.06);
-  setTimeout(() => ctx.audio.playSfxTone(659.25, 0.3, 0.06), 180);
-  setTimeout(() => ctx.audio.playSfxTone(783.99, 0.4, 0.06), 360);
-  ctx.audio.vibrate(60);
-  const played = await ctx.audio.playVoiceByKey('phrase:done');
-  if(!played) ctx.audio.say('lo lograste');
-}
+        // Banner flotante no bloqueante
+        let banner = document.getElementById('colCelebrationBanner');
+        if(!banner){
+          banner = document.createElement('div');
+          banner.id = 'colCelebrationBanner';
+          banner.innerHTML = '<span class="star">⭐</span><span>¡Lo lograste!</span>';
+          document.body.appendChild(banner);
+        }
+        banner.classList.remove('show');
+        void banner.offsetWidth;
+        banner.classList.add('show');
+        clearTimeout(triggerCelebration._t);
+        triggerCelebration._t = setTimeout(() => banner.classList.remove('show'), secs * 1000);
+
+        btnNext.classList.add('show');
+        if(btnDone) btnDone.style.display = 'none';
+
+        // Sonido + voz protegidos
+        ctx.audio.protect(Math.max(3000, secs * 1000));
+        ctx.audio.playSfxTone(523.25, 0.3, 0.06);
+        setTimeout(() => ctx.audio.playSfxTone(659.25, 0.3, 0.06), 180);
+        setTimeout(() => ctx.audio.playSfxTone(783.99, 0.4, 0.06), 360);
+        ctx.audio.vibrate(60);
+        const played = await ctx.audio.playVoiceByKey('phrase:done');
+        if(!played) ctx.audio.say(name ? ('lo lograste, ' + name) : 'lo lograste');
+      }
 
       function exportPNG(){
         try{
@@ -1005,8 +1027,10 @@ async function loadCustomTemplates(){
           lastPoint = pos;
           resetIdle();
           drawSegment(pos.x, pos.y, null);
-          if(state.tool === 'pencil') startPencilSound();
-          else ctx.audio.playSfxTone(120, 0.07, 0.03);
+          if(!ctx.settings.data.calmaTea){
+            if(state.tool === 'pencil') startPencilSound();
+            else ctx.audio.playSfxTone(120, 0.07, 0.03);
+          }
         },
         onMove(pos){
           drawSegment(pos.x, pos.y, lastPoint);
@@ -1050,7 +1074,21 @@ async function loadCustomTemplates(){
       btnHome.addEventListener('click', async () => {
         await goTemplateScreen();
       });
-
+            btnDone.addEventListener('click', () => {
+        if(state.celebrated) return;
+        updateCoverage();
+        if(!state.hasDrawn){
+          ctx.ui.showMessage('¡Casi!', 'Pinta un poquito antes de terminar.');
+          return;
+        }
+        triggerCelebration();
+      });
+      btnNext.addEventListener('click', async () => {
+        const idx = TEMPLATES.findIndex(t => t.id === state.templateId);
+        const next = TEMPLATES[(idx + 1) % TEMPLATES.length] || TEMPLATES[0];
+        if(next) await startTemplate(next.id);
+      });
+      
       btnContinue.addEventListener('click', () => {
         celebrationModal.classList.remove('show');
         resetIdle();

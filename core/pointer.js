@@ -23,11 +23,12 @@
     }
     function isPen(e){ return e.pointerType === 'pen'; }
     function isTouch(e){ return e.pointerType === 'touch'; }
-    function looksLikePalm(e){
+        function looksLikePalm(e){
       if(e.pointerType !== 'touch') return false;
       if(e.isPrimary === false) return true;
+      const lim = (CF.settings && CF.settings.data && CF.settings.data.palmThreshold) || 45;
       const w = e.width || 0, h = e.height || 0;
-      if(w > 45 || h > 45) return true;
+      if(w > lim || h > lim) return true;
       return false;
     }
 
