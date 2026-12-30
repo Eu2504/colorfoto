@@ -584,3 +584,282 @@ body.calma-tea #colBtnDone{ display: flex; }
   opacity: 0;
   pointer-events: none;
 }
+/* ============================================================
+   EDITOR UNIFICADO: Coloreando y Trazo libre
+   - Barra superior de herramientas
+   - Riel izquierdo de 12 crayones horizontales (punta derecha)
+   - Hoja grande al centro/derecha
+   - Barra inferior con instrucción + flechas
+   ============================================================ */
+
+#col-editorScreen.active,
+#ft-editorScreen.active{
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100%;
+  width: 100%;
+  padding: 0 !important;
+  gap: 0 !important;
+  grid-template-columns: none !important;
+  grid-template-rows: none !important;
+  grid-template-areas: none !important;
+  background: #DCE8EE;
+}
+
+.editor-topbar{
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #fff;
+  border-bottom: 2px solid #e3eaed;
+  z-index: 20;
+}
+
+.editor-tools{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  touch-action: pan-x;
+}
+
+.editor-topbar .tool-btn{
+  min-height: 46px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: #fff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: background .12s ease, border-color .12s ease, transform .1s ease;
+}
+.editor-topbar .tool-btn.active{
+  background: #EAF3F5;
+  border-color: var(--azul);
+  color: var(--azul);
+}
+.editor-topbar .tool-btn:active{ transform: scale(.96); }
+
+.editor-main{
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  padding: 6px;
+  overflow: hidden;
+}
+
+/* Riel de 12 crayones a la izquierda */
+.crayon-rail{
+  flex: 0 0 clamp(112px, 15vw, 170px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 4px 4px 4px 6px;
+  box-shadow: 0 4px 14px rgba(45,52,54,.10);
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  height: 100%;
+  min-height: 0;
+}
+
+.crayon-rail .crayon-btn{
+  position: relative;
+  flex: 1 1 0;
+  min-height: 30px;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 2px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 10px;
+  transform-origin: center center;
+  transition: transform .1s ease, box-shadow .1s ease, background .1s ease;
+  will-change: transform;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.crayon-rail .crayon-btn svg{
+  width: 100%;
+  height: 100%;
+  max-height: 46px;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.16));
+}
+
+.crayon-rail .crayon-btn.selected{
+  transform: translateX(4px) scale(1.06) !important;
+  background: rgba(25,118,210,.10);
+  box-shadow: 0 0 0 3px #1976D2, 0 4px 12px rgba(25,118,210,.35) !important;
+  z-index: 5;
+}
+.crayon-rail .crayon-btn.selected svg{
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.28));
+}
+.crayon-rail .crayon-btn:active{
+  transform: translateX(2px) scale(1.02) !important;
+}
+.crayon-rail .crayon-label{ display: none !important; }
+
+/* Área de hoja de trabajo grande */
+.editor-canvas-wrap{
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  padding: 2px;
+  background: #DCE8EE;
+  border-radius: 18px;
+  touch-action: none;
+}
+
+#colSheetFrame,
+#ft-sheetFrame{
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border-radius: 14px;
+  border: 6px solid #A9C6D8;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.85), 0 4px 12px rgba(45,52,54,.10);
+  overflow: hidden;
+  touch-action: none;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Barra inferior */
+.editor-bottom-bar{
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px 6px 64px; /* espacio para el botón ⚙️ de Ajustes */
+  background: #fff;
+  border-top: 2px solid #e3eaed;
+  min-height: 64px;
+  z-index: 20;
+}
+
+.editor-instruction{
+  flex: 1 1 auto;
+  font-weight: 800;
+  font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+  color: #2D3436;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block !important;
+  position: static !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.editor-bottom-actions{
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-arrow{
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: #fff;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #2D3436;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,.10);
+  transition: transform .12s ease, box-shadow .12s ease, opacity .15s ease;
+  user-select: none;
+}
+.nav-arrow:active{ transform: scale(.94); }
+
+.nav-arrow.prev-arrow{
+  color: #1976D2;
+  border-color: #BBDEFB;
+}
+
+.nav-arrow.next-arrow{
+  background: #f1f4f6;
+  border-color: var(--line);
+  color: #9aa7ad;
+  opacity: .6;
+  pointer-events: none;
+  animation: none !important;
+}
+
+.nav-arrow.next-arrow.show,
+.nav-arrow.next-arrow.enabled{
+  background: linear-gradient(135deg,#FFE57F 0%,#FFC107 40%,#FF8F00 100%);
+  color: #fff;
+  border-color: #FFA000;
+  opacity: 1;
+  pointer-events: auto;
+  box-shadow: 0 6px 20px rgba(255,160,0,.55), 0 0 0 3px #fff, 0 0 0 5px #FFA000;
+  animation: nextPulse 1.6s ease-in-out infinite;
+}
+
+/* Botón Ya terminé en barra inferior (modo TEA) */
+.done-btn{
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #7CE38A 0%, #4CAF50 100%);
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(76,175,80,.45);
+  display: none;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+body.calma-tea .done-btn{ display: inline-flex; }
+.done-btn:active{ transform: scale(.95); }
+/* ===== Ajuste: crayones más grandes (anchos) ===== */
+.crayon-rail{
+  flex: 0 0 clamp(150px, 22vw, 240px) !important;
+  gap: 2px !important;
+  padding: 4px 6px 4px 4px !important;
+}
+.crayon-rail .crayon-btn{
+  min-height: 38px !important;
+}
+.crayon-rail .crayon-btn svg{
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 52px !important;
+  object-fit: contain;
+}

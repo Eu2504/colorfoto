@@ -3,20 +3,20 @@
   const CF = window.CF = window.CF || {};
 
   const COLORS = [
+    { name:'Rosado',     hex:'#EC407A' },
     { name:'Rojo',       hex:'#E53935' },
-    { name:'Azul',       hex:'#1976D2' },
+    { name:'Anaranjado', hex:'#FB8C00' },
     { name:'Amarillo',   hex:'#FDD835' },
     { name:'Verde',      hex:'#43A047' },
-    { name:'Anaranjado', hex:'#FB8C00' },
+    { name:'Celeste',    hex:'#29B6F6' },
+    { name:'Azul',       hex:'#1976D2' },
     { name:'Morado',     hex:'#8E24AA' },
-    { name:'Rosado',     hex:'#EC407A' },
     { name:'Marrón',     hex:'#795548' },
     { name:'Negro',      hex:'#212121' },
     { name:'Blanco',     hex:'#FFFFFF' },
-    { name:'Celeste',    hex:'#29B6F6' },
     { name:'Color piel', hex:'#F5CBA7' }
   ];
-  const DEFAULT_COLOR_INDEX = 0;
+  const DEFAULT_COLOR_INDEX = 1;
 
   let currentInstance = null;
 
@@ -34,76 +34,48 @@
     const toHex = v => v.toString(16).padStart(2,'0');
     return '#' + toHex(f(r)) + toHex(f(g)) + toHex(f(b));
   }
-  function luminance(hex){
-    const {r,g,b} = hexToRgb(hex);
-    return (0.299*r + 0.587*g + 0.114*b) / 255;
-  }
-  function labelStyleFor(c){
-    const lum = luminance(c.hex);
-    if(c.name === 'Negro') return { color:'#F7F7F7', stroke:'#111111' };
-    return { color:c.hex, stroke: lum > 0.72 ? '#2D3436' : '#161616' };
-  }
 
-  function crayonSVG(c, idx, flat){
-    const base = c.hex;
-    const dark1 = shade(base, -22);
-    const dark2 = shade(base, -36);
-    const light1 = shade(base, 20);
-    const light2 = shade(base, 34);
-    const isWhite = c.name === 'Blanco';
-    const strokeCol = isWhite ? 'rgba(0,0,0,.32)' : 'rgba(0,0,0,.14)';
-    const id = 'c' + idx;
-
-    if(flat){
-      return `
-        <svg viewBox="0 0 240 56" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <rect x="42" y="10" width="186" height="36" rx="4" fill="${base}" stroke="${strokeCol}" stroke-width="${isWhite?2:1}"/>
-          <polygon points="42,10 8,28 42,46" fill="${base}" stroke="${strokeCol}" stroke-width="${isWhite?2:1}" stroke-linejoin="round"/>
-          <rect x="64" y="10" width="7" height="36" fill="#222"/>
-          <rect x="75" y="10" width="7" height="36" fill="#222"/>
-          <rect x="200" y="10" width="7" height="36" fill="#222"/>
-          <rect x="211" y="10" width="7" height="36" fill="#222"/>
-        </svg>`;
-    }
+  function crayonSVG(c, idx){
+    const base   = c.hex;
+    const dark1  = shade(base, -20);
+    const dark2  = shade(base, -36);
+    const light1 = shade(base, 22);
+    const light2 = shade(base, 38);
+    const tipCol = c.name === 'Blanco' ? '#777777' : shade(base, -48);
+    const stroke = c.name === 'Blanco' ? 'rgba(0,0,0,.45)' : 'rgba(0,0,0,.22)';
+    const id = 'cr' + idx;
 
     return `
-      <svg viewBox="0 0 240 56" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <svg viewBox="0 0 240 40" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="body-${id}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${dark2}"/><stop offset="14%" stop-color="${dark1}"/>
-            <stop offset="34%" stop-color="${base}"/><stop offset="50%" stop-color="${light2}"/>
-            <stop offset="64%" stop-color="${base}"/><stop offset="86%" stop-color="${dark1}"/>
+            <stop offset="0%" stop-color="${dark2}"/>
+            <stop offset="14%" stop-color="${dark1}"/>
+            <stop offset="34%" stop-color="${light2}"/>
+            <stop offset="50%" stop-color="${base}"/>
+            <stop offset="78%" stop-color="${dark1}"/>
             <stop offset="100%" stop-color="${dark2}"/>
           </linearGradient>
           <linearGradient id="cone-${id}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${dark2}"/><stop offset="22%" stop-color="${dark1}"/>
-            <stop offset="46%" stop-color="${light1}"/><stop offset="62%" stop-color="${base}"/>
-            <stop offset="86%" stop-color="${dark1}"/><stop offset="100%" stop-color="${dark2}"/>
-          </linearGradient>
-          <linearGradient id="band-${id}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#050505"/><stop offset="38%" stop-color="#3d3d3d"/>
-            <stop offset="56%" stop-color="#1b1b1b"/><stop offset="100%" stop-color="#000000"/>
-          </linearGradient>
-          <linearGradient id="shine-${id}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="rgba(255,255,255,.72)"/>
-            <stop offset="100%" stop-color="rgba(255,255,255,.08)"/>
+            <stop offset="0%" stop-color="${dark2}"/>
+            <stop offset="35%" stop-color="${light1}"/>
+            <stop offset="65%" stop-color="${base}"/>
+            <stop offset="100%" stop-color="${dark1}"/>
           </linearGradient>
         </defs>
-        <ellipse cx="120" cy="52" rx="104" ry="2.5" fill="rgba(0,0,0,.14)"/>
-        <rect x="42" y="10" width="186" height="36" rx="3" fill="url(#body-${id})" stroke="${strokeCol}" stroke-width="${isWhite?1.6:1}"/>
-        <rect x="64" y="10" width="7" height="36" fill="url(#band-${id})"/>
-        <rect x="75" y="10" width="7" height="36" fill="url(#band-${id})"/>
-        <rect x="200" y="10" width="7" height="36" fill="url(#band-${id})"/>
-        <rect x="211" y="10" width="7" height="36" fill="url(#band-${id})"/>
-        <path d="M42 10 C37 10 34 12 31 15 L8 28 L31 41 C34 44 37 46 42 46 Z"
-              fill="url(#cone-${id})" stroke="${strokeCol}" stroke-width="${isWhite?1.6:1}" stroke-linejoin="round"/>
-        <rect x="48" y="13" width="176" height="6.5" rx="3.2" fill="url(#shine-${id})" opacity="${isWhite?'.95':'.78'}"/>
-        <path d="M40 14 L14 28" stroke="rgba(255,255,255,${isWhite?'.9':'.45'})" stroke-width="2.8" stroke-linecap="round" opacity=".85"/>
-        <ellipse cx="10" cy="28" rx="2" ry="3.5" fill="rgba(255,255,255,${isWhite?'.95':'.35'})"/>
-        <rect x="44" y="42.5" width="182" height="2" rx="1" fill="rgba(0,0,0,.18)"/>
+        <ellipse cx="118" cy="36" rx="108" ry="2.5" fill="rgba(0,0,0,.13)"/>
+        <rect x="6" y="6" width="162" height="28" rx="3" fill="url(#body-${id})" stroke="${stroke}" stroke-width="${c.name==='Blanco'?1.5:0.8}"/>
+        <rect x="10" y="8.5" width="150" height="5" rx="2" fill="rgba(255,255,255,${c.name==='Blanco'?'.9':'.42'})"/>
+        <rect x="168" y="5.5" width="6" height="29" rx="1.5" fill="${dark1}" stroke="${stroke}" stroke-width="0.6"/>
+        <rect x="175" y="5.5" width="5" height="29" rx="1" fill="${light1}"/>
+        <rect x="181" y="5.5" width="7" height="29" rx="1.5" fill="${dark2}" stroke="${stroke}" stroke-width="0.6"/>
+        <rect x="189" y="6" width="5" height="28" rx="1" fill="${dark1}"/>
+        <path d="M194 6 L223 13.2 L223 26.8 L194 34 Z" fill="url(#cone-${id})" stroke="${stroke}" stroke-width="0.7"/>
+        <path d="M223 13.5 L235 18.3 C238.5 19.6 238.5 20.4 235 21.7 L223 26.5 Z" fill="${tipCol}" stroke="rgba(0,0,0,.45)" stroke-width="0.8"/>
       </svg>`;
   }
 
+  /* ---------- Plantillas dibujadas (respaldo) ---------- */
   function newTemplateCanvas(){
     const c = document.createElement('canvas');
     c.width = 1000; c.height = 1000;
@@ -235,16 +207,45 @@
     return c;
   }
 
+  /* Thumbnail robusto: nunca lanza; devuelve null si falla */
   function makeThumbFromCanvas(canvas, size){
-    const out = document.createElement('canvas');
-    out.width = size; out.height = size;
-    const ctx = out.getContext('2d');
-    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,size,size);
-    const scale = Math.min(size/canvas.width, size/canvas.height);
-    const dw = canvas.width*scale, dh = canvas.height*scale;
-    const dx = (size-dw)/2, dy = (size-dh)/2;
-    ctx.drawImage(canvas, dx,dy,dw,dh);
-    return out.toDataURL('image/jpeg', 0.86);
+    try{
+      if(!canvas || !canvas.width || !canvas.height) return null;
+      const out = document.createElement('canvas');
+      out.width = size; out.height = size;
+      const ctx = out.getContext('2d');
+      if(!ctx) return null;
+      ctx.fillStyle = '#fff'; ctx.fillRect(0,0,size,size);
+      const scale = Math.min(size/canvas.width, size/canvas.height);
+      const dw = canvas.width*scale, dh = canvas.height*scale;
+      const dx = (size-dw)/2, dy = (size-dh)/2;
+      ctx.drawImage(canvas, dx,dy,dw,dh);
+      return out.toDataURL('image/jpeg', 0.86);
+    }catch(e){
+      console.warn('[Coloring] makeThumbFromCanvas falló:', e);
+      return null;
+    }
+  }
+
+  /* Canvas mínimo de respaldo si el draw programático falla */
+  function fallbackCanvasFor(t){
+    try{
+      const c = document.createElement('canvas');
+      c.width = 1000; c.height = 1000;
+      const cx = c.getContext('2d');
+      cx.fillStyle = '#ffffff'; cx.fillRect(0,0,1000,1000);
+      cx.strokeStyle = '#222'; cx.lineWidth = 24;
+      cx.strokeRect(120, 120, 760, 760);
+      cx.fillStyle = '#A9C6D8';
+      cx.font = 'bold 360px system-ui, sans-serif';
+      cx.textAlign = 'center';
+      cx.textBaseline = 'middle';
+      cx.fillText((t.name || '?').charAt(0).toUpperCase(), 500, 500);
+      return c;
+    }catch(e){
+      console.warn('[Coloring] fallbackCanvasFor falló:', e);
+      return null;
+    }
   }
 
   const TEMPLATES = [
@@ -257,7 +258,18 @@
     try{
       t.canvas = t.draw();
       t.thumb = makeThumbFromCanvas(t.canvas, 240);
-    }catch(e){ /* noop */ }
+    }catch(e){
+      console.warn('[Coloring] draw falló para', t.id, e);
+    }
+    if(!t.canvas){
+      t.canvas = fallbackCanvasFor(t);
+    }
+    if(!t.thumb && t.canvas){
+      t.thumb = makeThumbFromCanvas(t.canvas, 240);
+    }
+    if(!t.thumb){
+      console.warn('[Coloring] sin thumb para', t.id);
+    }
   });
 
   async function loadCustomTemplates(){
@@ -280,8 +292,9 @@
         const dh = img.height * scale;
         cx.drawImage(img, (1000-dw)/2, (1000-dh)/2, dw, dh);
         t.canvas = c;
-        t.thumb = makeThumbFromCanvas(c, 240);
-      }catch(e){ /* fallback */ }
+        const thumb = makeThumbFromCanvas(c, 240);
+        if(thumb) t.thumb = thumb;
+      }catch(e){ /* PNG no subido → mantiene dibujo programático */ }
     }
   }
 
@@ -347,9 +360,6 @@
   if(camInput) camInput.addEventListener('change', handleFile);
   if(galInput) galInput.addEventListener('change', handleFile);
 
-  /* ============================================================
-     REGISTRO DE LA ACTIVIDAD
-     ============================================================ */
   CF.registerActivity({
     id:'coloring',
     title:'Coloreando',
@@ -359,7 +369,6 @@
     order:1,
 
     mount(root, ctx){
-      /* ---------- HTML completo (incluye botones TEA) ---------- */
       root.innerHTML = `
         <div class="cf-screen" id="col-templateScreen">
           <button class="home-float" id="colTemplateHome" title="Inicio">🏠</button>
@@ -373,67 +382,53 @@
         </div>
 
         <div class="cf-screen" id="col-editorScreen">
-          <div id="colCanvasArea">
-            <div id="colSheetFrame">
-              <canvas id="colDrawCanvas"></canvas>
-              <canvas id="colLineCanvas"></canvas>
-              <div id="colWhiteBadge">Blanco</div>
-            </div>
-          </div>
-          <aside class="sidebar">
-            <div class="tools-row">
+          <header class="editor-topbar">
+            <div class="editor-tools">
               <button class="tool-btn active" id="colBtnPencil">✏️ Lápiz</button>
-              <button class="tool-btn" id="colBtnEraser">🧽 Borrar</button>
+              <button class="tool-btn" id="colBtnEraser">🧽 Borrador</button>
+              <button class="tool-btn" id="colBtnAgain">🔄 Otra Vez</button>
               <button class="tool-btn" id="colBtnHome">🏠 Inicio</button>
             </div>
-            <div class="palette-wrap">
-              <div class="palette" id="colPalette"></div>
-            </div>
-          </aside>
-          <div class="tea-instruction" id="colInstruction">Pinta con el color que quieras</div>
-          <button id="colBtnDone" title="Ya terminé">✓ Ya terminé</button>
-          <button class="next-arrow" id="colBtnNext" title="Siguiente dibujo" aria-label="Siguiente">
-            <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 6 15 12 9 18"/>
-            </svg>
-          </button>
-        </div>
-
-        <div id="colCelebrationModal" class="modal">
-          <div class="modal-content">
-            <div class="celebration-star">⭐</div>
-            <h2>¡Lo lograste!</h2>
-            <p>Tu dibujo quedó guardado en Mis dibujos.</p>
-            <div class="modal-actions" style="justify-content:center">
-              <button class="modal-btn green" id="colBtnContinue">Seguir coloreando</button>
-              <button class="modal-btn neutral" id="colBtnNew">Nuevo dibujo</button>
+          </header>
+          <div class="editor-main">
+            <aside class="crayon-rail" id="colPalette" aria-label="Colores"></aside>
+            <div class="editor-canvas-wrap" id="colCanvasArea">
+              <div id="colSheetFrame">
+                <canvas id="colDrawCanvas"></canvas>
+                <canvas id="colLineCanvas"></canvas>
+                <div id="colWhiteBadge">Blanco</div>
+              </div>
             </div>
           </div>
+          <footer class="editor-bottom-bar">
+            <div class="editor-instruction" id="colInstruction">Toca un color y pinta</div>
+            <div class="editor-bottom-actions">
+              <button id="colBtnDone" class="done-btn" title="Ya terminé">✓ Ya terminé</button>
+              <button class="nav-arrow prev-arrow" id="colBtnPrev" title="Anterior" aria-label="Anterior">◀</button>
+              <button class="nav-arrow next-arrow" id="colBtnNext" title="Siguiente" aria-label="Siguiente">▶</button>
+            </div>
+          </footer>
         </div>
       `;
 
-      /* ---------- Referencias (null-safe) ---------- */
-      const templateScreen     = root.querySelector('#col-templateScreen');
-      const editorScreen       = root.querySelector('#col-editorScreen');
-      const templateGrid       = root.querySelector('#colTemplateGrid');
-      const savedGrid          = root.querySelector('#colSavedGrid');
-      const savedSection       = root.querySelector('#colSavedSection');
-      const btnTemplateHome    = root.querySelector('#colTemplateHome');
-      const btnHome            = root.querySelector('#colBtnHome');
-      const drawCanvas         = root.querySelector('#colDrawCanvas');
-      const lineCanvas         = root.querySelector('#colLineCanvas');
-      const sheetFrame         = root.querySelector('#colSheetFrame');
-      const whiteBadge         = root.querySelector('#colWhiteBadge');
-      const sidebar            = root.querySelector('.sidebar');
-      const paletteEl          = root.querySelector('#colPalette');
-      const btnPencil          = root.querySelector('#colBtnPencil');
-      const btnEraser          = root.querySelector('#colBtnEraser');
-      const celebrationModal   = root.querySelector('#colCelebrationModal');
-      const btnContinue        = root.querySelector('#colBtnContinue');
-      const btnNew             = root.querySelector('#colBtnNew');
-      const btnNext            = root.querySelector('#colBtnNext');
-      const btnDone            = root.querySelector('#colBtnDone');
-      const colInstruction     = root.querySelector('#colInstruction');
+      const templateScreen  = root.querySelector('#col-templateScreen');
+      const editorScreen    = root.querySelector('#col-editorScreen');
+      const templateGrid    = root.querySelector('#colTemplateGrid');
+      const savedGrid       = root.querySelector('#colSavedGrid');
+      const savedSection    = root.querySelector('#colSavedSection');
+      const btnTemplateHome = root.querySelector('#colTemplateHome');
+      const btnHome         = root.querySelector('#colBtnHome');
+      const drawCanvas      = root.querySelector('#colDrawCanvas');
+      const lineCanvas      = root.querySelector('#colLineCanvas');
+      const sheetFrame      = root.querySelector('#colSheetFrame');
+      const paletteEl       = root.querySelector('#colPalette');
+      const btnPencil       = root.querySelector('#colBtnPencil');
+      const btnEraser       = root.querySelector('#colBtnEraser');
+      const btnAgain        = root.querySelector('#colBtnAgain');
+      const btnNext         = root.querySelector('#colBtnNext');
+      const btnPrev         = root.querySelector('#colBtnPrev');
+      const btnDone         = root.querySelector('#colBtnDone');
+      const instructionEl   = root.querySelector('#colInstruction');
 
       let dctx = null;
       let lctx = null;
@@ -441,16 +436,15 @@
       let idleTimer = null;
       let coverageTimer = null;
       let autoSaveTimer = null;
-      let pencilSoundTimer = null;
       let pointerController = null;
       let destroyed = false;
+      let paletteButtons = [];
 
       const state = {
         color: COLORS[DEFAULT_COLOR_INDEX].hex,
         colorName: COLORS[DEFAULT_COLOR_INDEX].name,
         tool: 'pencil',
         lineSource: null,
-        lineStretch: true,
         templateId: null,
         templateName: 'Dibujo',
         hasDrawn: false,
@@ -463,19 +457,20 @@
         sourceAlbumId: null
       };
 
-      /* ---------- Helpers de UI ---------- */
       function showLocalScreen(name){
         templateScreen.classList.toggle('active', name === 'template');
         editorScreen.classList.toggle('active', name === 'editor');
       }
-
+      function setNextEnabled(v){
+        if(!btnNext) return;
+        btnNext.classList.toggle('show', v);
+      }
       function setDoneVisible(v){
         if(!btnDone) return;
         btnDone.style.display = v ? '' : 'none';
       }
-      function setNextVisible(v){
-        if(!btnNext) return;
-        btnNext.classList.toggle('show', v);
+      function setInstruction(txt){
+        if(instructionEl) instructionEl.textContent = txt;
       }
 
       /* ---------- Canvas ---------- */
@@ -518,16 +513,7 @@
         lctx.clearRect(0,0,w,h);
         lctx.fillStyle = '#ffffff';
         lctx.fillRect(0,0,w,h);
-
-        if(state.lineStretch){
-          lctx.drawImage(state.lineSource,0,0,w,h);
-        }else{
-          const sw = state.lineSource.width, sh = state.lineSource.height;
-          const scale = Math.min(w/sw, h/sh);
-          const dw = sw*scale, dh = sh*scale;
-          const dx = (w-dw)/2, dy = (h-dh)/2;
-          lctx.drawImage(state.lineSource, dx,dy,dw,dh);
-        }
+        lctx.drawImage(state.lineSource, 0, 0, w, h);
         computeInkBBox();
       }
 
@@ -599,25 +585,6 @@
         dctx.restore();
       }
 
-      /* ---------- Sonido de pincel ---------- */
-      function startPencilSound(){
-        if(pencilSoundTimer) return;
-        const tick = () => {
-          if(!pointerController || !pointerController.isDrawing()){
-            pencilSoundTimer = null;
-            return;
-          }
-          if(typeof ctx.audio.playSfxTone === 'function'){
-            ctx.audio.playSfxTone(180 + Math.random()*80, 0.08, 0.022);
-          }
-          pencilSoundTimer = setTimeout(tick, 180);
-        };
-        tick();
-      }
-      function stopPencilSound(){
-        if(pencilSoundTimer){ clearTimeout(pencilSoundTimer); pencilSoundTimer = null; }
-      }
-
       /* ---------- Cobertura ---------- */
       function computeCoverage(){
         if(!dctx || !state.inkBBox) return 0;
@@ -637,20 +604,16 @@
             if(data[i] > 20) painted++;
           }
         }
-        const ratio = painted / Math.max(1, total*0.50);
-        return Math.min(1, ratio);
+        return Math.min(1, painted / Math.max(1, total*0.50));
       }
-
       function updateCoverage(){
         state.coverage = computeCoverage();
         return state.coverage;
       }
-
       function threshold(){
         const s = ctx.settings.data;
         return s.calmaTea ? (s.teaThreshold || 0.55) : (s.threshold || 0.90);
       }
-
       function scheduleCoverageCheck(){
         if(coverageTimer) clearTimeout(coverageTimer);
         coverageTimer = setTimeout(() => {
@@ -662,7 +625,7 @@
         }, 450);
       }
 
-      /* ---------- Composición / guardado ---------- */
+      /* ---------- Guardado ---------- */
       function compositeCanvas(maxW){
         const sw = drawCanvas.width, sh = drawCanvas.height;
         const scale = maxW ? Math.min(1, maxW/sw) : 1;
@@ -678,7 +641,6 @@
         octx.drawImage(lineCanvas,0,0,w,h);
         return out;
       }
-
       function makeThumb(){
         const c = compositeCanvas(240);
         return c.toDataURL('image/jpeg', 0.84);
@@ -696,12 +658,10 @@
           coverage: state.coverage || 0,
           createdAt: Date.now(),
           celebrated: state.celebrated,
-          lineStretch: state.lineStretch,
           hasDrawing: state.hasDrawn
         };
         await ctx.storage.dbPut('drawings', 'current', record);
       }
-
       function scheduleCurrentSave(){
         if(ctx.settings.data.autosave === false) return;
         if(autoSaveTimer) clearTimeout(autoSaveTimer);
@@ -710,7 +670,6 @@
           saveCurrentDrawing();
         }, 1000);
       }
-
       async function saveAlbumSnapshot(showMsg){
         if(!drawCanvas.width || !lineCanvas.width) return;
         updateCoverage();
@@ -724,7 +683,6 @@
           coverage: state.coverage || 0,
           createdAt: Date.now(),
           celebrated: state.celebrated,
-          lineStretch: state.lineStretch,
           hasDrawing: true
         };
         await ctx.storage.dbPut('drawings', record.id, record);
@@ -733,7 +691,6 @@
         state.currentSaved = true;
         if(showMsg) ctx.ui.showToast('Guardado en Mis dibujos');
       }
-
       async function preserveCurrentAsAlbum(){
         const existing = await ctx.storage.dbGet('drawings', 'current');
         if(existing && existing.hasDrawing){
@@ -743,7 +700,6 @@
           }));
         }
       }
-
       async function prepareForNewDrawing(){
         if(state.hasDrawn && state.dirty){
           await saveAlbumSnapshot(false);
@@ -761,7 +717,6 @@
         state.inkBBox = null;
         state.sourceAlbumId = null;
       }
-
       function loadImage(dataURL){
         return new Promise((resolve, reject) => {
           const img = new Image();
@@ -771,11 +726,10 @@
         });
       }
 
-      /* ---------- Abrir dibujos ---------- */
+      /* ---------- Abrir plantilla / registro ---------- */
       async function startNewFromLineSource(lineSource, name, templateId){
         await prepareForNewDrawing();
         state.lineSource = lineSource;
-        state.lineStretch = true;
         state.templateId = templateId || ('custom-' + Date.now());
         state.templateName = name || 'Dibujo';
         state.hasDrawn = false;
@@ -784,10 +738,9 @@
         state.coverage = 0;
         state.usedColors = new Set();
 
-        setNextVisible(false);
-        setDoneVisible(true);
-
-        if(colInstruction) colInstruction.textContent = 'Pinta con el color que quieras';
+        setNextEnabled(false);
+        setDoneVisible(!!ctx.settings.data.calmaTea);
+        setInstruction('Toca un color y pinta');
 
         showLocalScreen('editor');
         resizeCanvases(true);
@@ -803,7 +756,19 @@
       async function startTemplate(id){
         const t = TEMPLATES.find(x => x.id === id);
         if(!t) return;
+        if(!t.canvas){
+          console.warn('[Coloring] startTemplate sin canvas para', id);
+          ctx.ui.showMessage('Plantilla', 'Esta plantilla no está disponible.');
+          return;
+        }
         await startNewFromLineSource(t.canvas, t.name, t.id);
+      }
+
+      function stepTemplate(delta){
+        const idx = TEMPLATES.findIndex(t => t.id === state.templateId);
+        const base = idx < 0 ? 0 : idx;
+        const nextIdx = (base + delta + TEMPLATES.length) % TEMPLATES.length;
+        startTemplate(TEMPLATES[nextIdx].id);
       }
 
       async function openRecord(record){
@@ -819,7 +784,6 @@
           lc.getContext('2d').drawImage(lineImg, 0, 0);
 
           state.lineSource = lc;
-          state.lineStretch = true;
           state.templateId = record.templateId;
           state.templateName = record.title || 'Dibujo';
           state.celebrated = !!record.celebrated;
@@ -830,10 +794,9 @@
           state.usedColors = new Set();
           state.sourceAlbumId = record.id !== 'current' ? record.id : null;
 
-          setNextVisible(state.celebrated);
-          setDoneVisible(!state.celebrated);
-
-          if(colInstruction) colInstruction.textContent = 'Pinta con el color que quieras';
+          setNextEnabled(state.celebrated);
+          setDoneVisible(!state.celebrated && !!ctx.settings.data.calmaTea);
+          setInstruction(state.celebrated ? '¡Muy bien! Toca ▶ para seguir' : 'Toca un color y pinta');
 
           showLocalScreen('editor');
           resizeCanvases(true);
@@ -866,22 +829,35 @@
         if(idleTimer) clearTimeout(idleTimer);
       }
 
-      /* ---------- Grid de plantillas ---------- */
+      /* ---------- Cards + Grid de plantillas ---------- */
       function makeCard(thumb, label, className, onClick){
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'template-card ' + (className || '');
-        card.innerHTML = `<img src="${thumb}" alt="${label}"><span>${label}</span>`;
+        if(thumb){
+          card.innerHTML = `<img src="${thumb}" alt="${label}"><span>${label}</span>`;
+        }else{
+          // Fallback: bloque de color + nombre (siempre tocable)
+          const bg = className === 'saved' ? '#E8F2F8' : '#FFF4D6';
+          card.innerHTML =
+            `<div style="width:100%;aspect-ratio:1/1;background:${bg};border-radius:14px;display:grid;place-items:center;font-size:3rem;">🎨</div>` +
+            `<span>${label}</span>`;
+        }
         card.addEventListener('click', onClick);
         return card;
       }
 
       async function refreshTemplateScreen(){
+        if(!templateGrid){
+          console.warn('[Coloring] templateGrid no encontrado');
+          return;
+        }
         templateGrid.innerHTML = '';
+        console.log('[Coloring] Render plantillas:',
+          TEMPLATES.map(t => ({ id: t.id, hasThumb: !!t.thumb, hasCanvas: !!t.canvas })));
+
         TEMPLATES.forEach(t => {
-          if(t.thumb){
-            templateGrid.appendChild(makeCard(t.thumb, t.name, '', () => startTemplate(t.id)));
-          }
+          templateGrid.appendChild(makeCard(t.thumb, t.name, '', () => startTemplate(t.id)));
         });
 
         let all = [];
@@ -907,64 +883,56 @@
       }
 
       /* ---------- Paleta ---------- */
-      function markSelected(hex){
-        root.querySelectorAll('.crayon-btn').forEach(b => {
-          b.classList.toggle('selected', b.dataset.hex === hex);
-        });
-      }
-
       function updateWhiteMode(){
         const isWhite = state.colorName === 'Blanco';
         if(sheetFrame) sheetFrame.classList.toggle('white-mode', isWhite);
       }
-
+      function markSelected(){
+        paletteButtons.forEach(item => {
+          const sel = item.color.hex === state.color;
+          item.btn.classList.toggle('selected', sel);
+          item.btn.setAttribute('aria-pressed', sel ? 'true' : 'false');
+        });
+      }
       function rebuildPalette(){
-        const s = ctx.settings.data;
-        let count;
-        if(s.calmaTea) count = 4;
-        else count = s.paletteCount === 6 ? 6 : 12;
-
-        const allowed = COLORS.slice(0, count);
-        if(!allowed.some(c => c.hex === state.color)){
-          state.color = allowed[0].hex;
-          state.colorName = allowed[0].name;
-        }
         paletteEl.innerHTML = '';
-        allowed.forEach((c, i) => {
+        paletteButtons = [];
+        COLORS.forEach((c, i) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'crayon-btn';
           btn.dataset.hex = c.hex;
           btn.dataset.name = c.name;
+          btn.title = c.name;
           btn.setAttribute('aria-label', c.name);
-          const ls = labelStyleFor(c);
-          btn.style.setProperty('--label-color', ls.color);
-          btn.style.setProperty('--label-stroke', ls.stroke);
-          btn.innerHTML = `${crayonSVG(c, i, s.flatCrayons)}<span class="crayon-label">${c.name}</span>`;
+          btn.innerHTML = crayonSVG(c, i);
           btn.addEventListener('click', () => selectColor(c));
           paletteEl.appendChild(btn);
+          paletteButtons.push({ btn, color: c });
         });
-        sidebar.classList.toggle('flat-crayons', s.flatCrayons);
-        markSelected(state.color);
+        markSelected();
         updateWhiteMode();
       }
-
-      async function selectColor(c){
-        ctx.audio.init();
+      function selectColor(c){
         state.color = c.hex;
         state.colorName = c.name;
         state.tool = 'pencil';
         state.usedColors.add(c.name);
+
         btnPencil.classList.add('active');
         btnEraser.classList.remove('active');
-        markSelected(c.hex);
+        markSelected();
         updateWhiteMode();
-        ctx.audio.vibrate(15);
-        const played = await ctx.audio.playVoiceByKey('color:' + c.name);
-        if(!played){
-          if(!ctx.settings.data.calmaTea && typeof ctx.audio.playSfxTone === 'function'){
-            ctx.audio.playSfxTone(440, 0.20, 0.06);
-          }
+
+        if(ctx.audio.init) ctx.audio.init();
+        if(ctx.audio.vibrate) ctx.audio.vibrate(10);
+
+        const key = 'color:' + c.name;
+        if(ctx.audio.playVoiceByKey){
+          ctx.audio.playVoiceByKey(key).then(played => {
+            if(!played && ctx.audio.say) ctx.audio.say(c.name);
+          }).catch(() => { if(ctx.audio.say) ctx.audio.say(c.name); });
+        }else if(ctx.audio.say){
           ctx.audio.say(c.name);
         }
         resetIdle();
@@ -982,9 +950,13 @@
           idleTimer = null;
           if(!destroyed && editorScreen.classList.contains('active') &&
              (!pointerController || !pointerController.isDrawing())){
-            ctx.audio.playVoiceByKey('phrase:encourage').then(played => {
-              if(!played) ctx.audio.say('vamos, tú puedes');
-            });
+            if(ctx.audio.playVoiceByKey){
+              ctx.audio.playVoiceByKey('phrase:encourage').then(played => {
+                if(!played && ctx.audio.say) ctx.audio.say('vamos, tú puedes');
+              });
+            }else if(ctx.audio.say){
+              ctx.audio.say('vamos, tú puedes');
+            }
           }
         }, Math.max(3, ctx.settings.data.idleSeconds) * 1000);
       }
@@ -1015,44 +987,30 @@
         clearTimeout(triggerCelebration._t);
         triggerCelebration._t = setTimeout(() => banner.classList.remove('show'), secs * 1000);
 
-        setNextVisible(true);
+        setNextEnabled(true);
         setDoneVisible(false);
-        if(colInstruction) colInstruction.textContent = '¡Muy bien! Toca ▶ para seguir';
+        setInstruction('¡Muy bien! Toca ▶ para seguir');
 
-        if(typeof ctx.audio.protect === 'function'){
-          ctx.audio.protect(Math.max(3000, secs * 1000));
-        }
-        if(!s.calmaTea && typeof ctx.audio.playSfxTone === 'function'){
+        if(ctx.audio.protect) ctx.audio.protect(Math.max(3000, secs * 1000));
+        if(!s.calmaTea && ctx.audio.playSfxTone){
           ctx.audio.playSfxTone(523.25, 0.3, 0.06);
           setTimeout(() => ctx.audio.playSfxTone(659.25, 0.3, 0.06), 180);
           setTimeout(() => ctx.audio.playSfxTone(783.99, 0.4, 0.06), 360);
         }
-        ctx.audio.vibrate(60);
-        const played = await ctx.audio.playVoiceByKey('phrase:done');
-        if(!played) ctx.audio.say(name ? ('lo lograste, ' + name) : 'lo lograste');
-      }
+        if(ctx.audio.vibrate) ctx.audio.vibrate(60);
 
-      /* ---------- Export / clear ---------- */
-      function exportPNG(){
-        try{
-          const out = compositeCanvas(0);
-          out.toBlob(blob => {
-            if(!blob){ ctx.ui.showMessage('Exportar', 'No se pudo generar el PNG.'); return; }
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'colorfoto-' + Date.now() + '.png';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 2000);
-            ctx.ui.showToast('PNG exportado');
-          }, 'image/png');
-        }catch(e){
-          ctx.ui.showMessage('Exportar', 'No se pudo exportar la imagen.');
+        if(ctx.audio.playVoiceByKey){
+          ctx.audio.playVoiceByKey('phrase:done').then(played => {
+            if(!played && ctx.audio.say){
+              ctx.audio.say(name ? ('lo lograste, ' + name) : 'lo lograste');
+            }
+          });
+        }else if(ctx.audio.say){
+          ctx.audio.say(name ? ('lo lograste, ' + name) : 'lo lograste');
         }
       }
 
+      /* ---------- Limpiar / Otra Vez ---------- */
       function clearCurrent(){
         if(!dctx) return;
         dctx.clearRect(0,0,drawCanvas.width,drawCanvas.height);
@@ -1060,16 +1018,19 @@
         state.celebrated = false;
         state.dirty = true;
         state.coverage = 0;
+        setNextEnabled(false);
+        setDoneVisible(!!ctx.settings.data.calmaTea);
+        setInstruction('Toca un color y pinta');
         updateCoverage();
         scheduleCurrentSave();
-        ctx.ui.showToast('Dibujo borrado');
+        if(ctx.ui && ctx.ui.showToast) ctx.ui.showToast('Dibujo borrado');
       }
 
       /* ---------- Pointer ---------- */
       pointerController = CF.createPointerController({
         canvas: drawCanvas,
         onDown(pos){
-          ctx.audio.init();
+          if(ctx.audio.init) ctx.audio.init();
           if(!dctx){ if(!resizeCanvases(true)) return; }
           state.hasDrawn = true;
           state.dirty = true;
@@ -1077,9 +1038,8 @@
           lastPoint = pos;
           resetIdle();
           drawSegment(pos.x, pos.y, null);
-          if(!ctx.settings.data.calmaTea){
-            if(state.tool === 'pencil') startPencilSound();
-            else if(typeof ctx.audio.playSfxTone === 'function') ctx.audio.playSfxTone(120, 0.07, 0.03);
+          if(!ctx.settings.data.calmaTea && state.tool !== 'pencil' && ctx.audio.playSfxTone){
+            ctx.audio.playSfxTone(120, 0.07, 0.03);
           }
         },
         onMove(pos){
@@ -1089,81 +1049,54 @@
         },
         onUp(){
           lastPoint = null;
-          stopPencilSound();
           scheduleCoverageCheck();
           scheduleCurrentSave();
           resetIdle();
         },
-        onCancel(){
-          lastPoint = null;
-          stopPencilSound();
-        }
+        onCancel(){ lastPoint = null; }
       });
 
       /* ---------- Botones ---------- */
-      btnPencil.addEventListener('click', async () => {
-        ctx.audio.init();
+      btnPencil.addEventListener('click', () => {
+        if(ctx.audio.init) ctx.audio.init();
         state.tool = 'pencil';
         btnPencil.classList.add('active');
         btnEraser.classList.remove('active');
-        const played = await ctx.audio.playVoiceByKey('tool:pencil');
-        if(!played){
-          if(typeof ctx.audio.playSfxTone === 'function') ctx.audio.playSfxTone(520, 0.15, 0.05);
-          ctx.audio.say('lápiz');
-        }
+        if(ctx.audio.playSfxTone && !ctx.settings.data.calmaTea) ctx.audio.playSfxTone(520, 0.12, 0.05);
+        if(ctx.audio.playVoiceByKey){
+          ctx.audio.playVoiceByKey('tool:pencil').then(p => { if(!p && ctx.audio.say) ctx.audio.say('lápiz'); });
+        }else if(ctx.audio.say){ ctx.audio.say('lápiz'); }
         resetIdle();
       });
 
-      btnEraser.addEventListener('click', async () => {
-        ctx.audio.init();
+      btnEraser.addEventListener('click', () => {
+        if(ctx.audio.init) ctx.audio.init();
         state.tool = 'eraser';
         btnEraser.classList.add('active');
         btnPencil.classList.remove('active');
-        const played = await ctx.audio.playVoiceByKey('tool:eraser');
-        if(!played){
-          if(typeof ctx.audio.playSfxTone === 'function') ctx.audio.playSfxTone(320, 0.15, 0.05);
-          ctx.audio.say('borrador');
-        }
+        if(ctx.audio.playSfxTone && !ctx.settings.data.calmaTea) ctx.audio.playSfxTone(320, 0.12, 0.05);
+        if(ctx.audio.playVoiceByKey){
+          ctx.audio.playVoiceByKey('tool:eraser').then(p => { if(!p && ctx.audio.say) ctx.audio.say('borrador'); });
+        }else if(ctx.audio.say){ ctx.audio.say('borrador'); }
         resetIdle();
       });
 
-      btnTemplateHome.addEventListener('click', () => CF.app.closeActivity());
+      btnAgain.addEventListener('click', () => clearCurrent());
       btnHome.addEventListener('click', async () => { await goTemplateScreen(); });
+      btnTemplateHome.addEventListener('click', () => CF.app.closeActivity());
 
-      if(btnNext){
-        btnNext.addEventListener('click', async () => {
-          const idx = TEMPLATES.findIndex(t => t.id === state.templateId);
-          const next = TEMPLATES[(idx + 1) % TEMPLATES.length] || TEMPLATES[0];
-          if(next) await startTemplate(next.id);
-        });
-      }
+      if(btnPrev) btnPrev.addEventListener('click', () => stepTemplate(-1));
+      if(btnNext) btnNext.addEventListener('click', () => { if(state.celebrated) stepTemplate(1); });
+      if(btnDone) btnDone.addEventListener('click', () => {
+        if(state.celebrated) return;
+        if(!state.hasDrawn){
+          ctx.ui.showMessage('¡Casi!', 'Pinta un poquito antes de terminar.');
+          return;
+        }
+        triggerCelebration();
+      });
 
-      if(btnDone){
-        btnDone.addEventListener('click', () => {
-          if(state.celebrated) return;
-          updateCoverage();
-          if(!state.hasDrawn){
-            ctx.ui.showMessage('¡Casi!', 'Pinta un poquito antes de terminar.');
-            return;
-          }
-          triggerCelebration();
-        });
-      }
-
-      if(btnContinue){
-        btnContinue.addEventListener('click', () => {
-          celebrationModal.classList.remove('show');
-          resetIdle();
-        });
-      }
-      if(btnNew){
-        btnNew.addEventListener('click', async () => {
-          celebrationModal.classList.remove('show');
-          await goTemplateScreen();
-        });
-      }
-
-      /* ---------- Resize / página ---------- */
+      /* ---------- Resize / ciclo ---------- */
       const onResize = () => {
         if(editorScreen.classList.contains('active')) resizeCanvases();
       };
@@ -1186,26 +1119,18 @@
       window.addEventListener('pagehide', onPageHide);
       document.addEventListener('visibilitychange', onVisibility);
 
-      /* ---------- Settings reactivos ---------- */
-      function applySettings(){
-        editorScreen.classList.toggle('palette-left', ctx.settings.data.paletteSide === 'left');
-        sidebar.classList.toggle('flat-crayons', ctx.settings.data.flatCrayons);
-        rebuildPalette();
-      }
-
-      showLocalScreen('template');
-      applySettings();
-      refreshTemplateScreen();                                        // fallbacks inmediatos
+      /* ---------- Arranque seguro ---------- */
+      showLocalScreen('template');   // 1º muestra plantillas (nunca queda en blanco)
+      try{ rebuildPalette(); }catch(e){ console.warn('[Coloring] rebuildPalette falló:', e); }
+      refreshTemplateScreen();       // 2º pinta cards (con fallback si no hay thumb)
       loadCustomTemplates().then(() => { if(!destroyed) refreshTemplateScreen(); });
 
-      /* ---------- Instancia ---------- */
       const instance = {
         destroy(){
           destroyed = true;
           if(idleTimer) clearTimeout(idleTimer);
           if(coverageTimer) clearTimeout(coverageTimer);
           if(autoSaveTimer) clearTimeout(autoSaveTimer);
-          stopPencilSound();
           if(pointerController) pointerController.destroy();
           if(ro) ro.disconnect();
           window.removeEventListener('resize', onResize);
@@ -1214,17 +1139,13 @@
           if(editorScreen.classList.contains('active') && state.hasDrawn){
             saveCurrentDrawing();
           }
-          ctx.audio.stopAllAudio();
+          if(ctx.audio.stopAllAudio) ctx.audio.stopAllAudio();
           if(currentInstance === instance) currentInstance = null;
         },
-        applySettings,
-        startTemplate,
-        openRecord,
+        applySettings(){ rebuildPalette(); },
+        startTemplate, openRecord,
         startWithLineSource: startNewFromLineSource,
-        goTemplateScreen,
-        exportPNG,
-        saveAlbumSnapshot,
-        clearCurrent
+        goTemplateScreen, clearCurrent
       };
 
       currentInstance = instance;
@@ -1232,9 +1153,6 @@
     }
   });
 
-  /* ============================================================
-     API pública (para adultExtras / teaMode / otros)
-     ============================================================ */
   CF.coloring = {
     getTemplates(){ return TEMPLATES.map(t => ({ id:t.id, name:t.name, thumb:t.thumb })); },
     openTemplate(id){
@@ -1256,17 +1174,8 @@
         CF.app.openActivity('coloring');
       }
     },
-    exportPNG(){
-      if(currentInstance && CF.app.getActiveActivityId() === 'coloring') currentInstance.exportPNG();
-      else CF.ui.showMessage('Exportar', 'Abre Colorear primero.');
-    },
-    saveAlbumSnapshot(show){
-      if(currentInstance && CF.app.getActiveActivityId() === 'coloring') currentInstance.saveAlbumSnapshot(show);
-      else CF.ui.showMessage('Guardar', 'Abre Colorear primero.');
-    },
     clearCurrent(){
       if(currentInstance && CF.app.getActiveActivityId() === 'coloring') currentInstance.clearCurrent();
-      else CF.ui.showMessage('Borrar', 'Abre Colorear primero.');
     }
   };
 })();

@@ -1,4 +1,4 @@
-const CACHE = 'colorfoto-v11';
+const CACHE = 'colorfoto-v12';
 const ASSETS = [
   './',
   './index.html',
